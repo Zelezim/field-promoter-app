@@ -28,6 +28,10 @@ The interface is Portuguese by default, with an English toggle. These frames are
 
 ![Route manager desk: coverage, stock-outs, ranking](docs/screenshots/dashboard.png)
 
+![Delivery planner: two trucks side by side, comparison table and period filter](docs/screenshots/delivery.png)
+
+![Read-only route link for the driver, with Google Maps and print to PDF](docs/screenshots/delivery-route.png)
+
 Also in `docs/screenshots/`: the login (`login.png`), the same agenda in Portuguese (`agenda-pt.png`), the visit with GPS check-in and shelf counts (`visit.png`), and a phone-width agenda (`agenda-mobile.png`).
 
 ## Features
@@ -39,6 +43,7 @@ Also in `docs/screenshots/`: the login (`login.png`), the same agenda in Portugu
 - AI shelf audit as JSON: execution score, defects, opportunities, SWOT, planogram, price visibility, FEFO. A preview of the email to the route manager and the seller. The demo does not send mail.
 - Offline-first installable PWA. The agenda, the counts, and the mock audit live in IndexedDB. After the first load the demo works offline.
 - Manager desk: week coverage, today's visits, stock-outs by reason, store ranking, AI reports.
+- Delivery planner (manager, desktop): open orders grouped by sector, two or more truck routes side by side, load bar per truck, suggested stop order, drag-to-reorder, and a read-only route link or PDF for the driver. See [Delivery planner](#delivery-planner).
 - Same audit module in the browser and in the server function. The server checks a Supabase JWT and a per-user quota before any model call.
 
 ## Architecture
@@ -113,8 +118,23 @@ Day to day the author also works with FastAPI, SQL Server, Power BI, Qlik, and G
 | `visits`, `stock_counts`, `stockouts`, `visit_photos` | What the promoter did in the store. |
 | `ai_audits` | The JSON audit. Inserts are service-role only. |
 | `ai_usage` | Per-user, per-day call count. |
+| `delivery_trucks`, `delivery_orders`, `delivery_order_items` | Trucks with capacity and open orders for the delivery planner. Manager read only. |
+| `delivery_shared_routes` | Driver links: token, truck, stops without prices, 7-day expiry. Read by token through `get_shared_route`. |
 
-`supabase/migrations/20261119000000_init.sql` is the full DDL, the helper functions, and the policies.
+`supabase/migrations/20261119000000_init.sql` is the full DDL, the helper functions, and the policies. `20261201000000_delivery.sql` adds the delivery planner tables.
+
+## Delivery planner
+
+`#/delivery`, manager only, built for a desktop screen. The two delivery frames above use the Portuguese UI.
+
+- **Open orders.** Same rule as the nightly job: no authorized invoice, not deleted, not on a load that already left, placed in the last 60 days (`etl/vale_verde_etl/delivery.py`). The demo has 16 fictional orders in `shared/delivery-demo.js`.
+- **Period.** One "from / to" filter on the order's load departure date, or the order date when there is no departure yet. The default window is 60 days back to 7 days ahead, so nothing pending is hidden. Orders more than 3 days old are tagged *antigo / old*.
+- **N routes side by side.** Each route picks a truck (4.5 t, 12 t and 9 t in the demo) and ticks customers by sector. A customer belongs to the first route that took it; the other routes show it greyed with that route's tag, so nothing is delivered twice. A comparison table above the columns shows customers, kg, load %, in-town km and time per route.
+- **Load.** Below 85% of capacity is fine, 85–100% is near the limit, above 100% is over. Capacity comes from a manager value or, failing that, the heaviest past load rounded up to 100 kg.
+- **Stop order.** "Optimize" runs nearest neighbour from the plant and then 2-opt. The manager can then drag rows or use the arrows; the offline SVG map, arrival times and km follow the manual order. Distance is straight line × 1.3 at 45 km/h with 15 min per stop, starting at 08:00.
+- **Driver link and PDF.** "Share route" builds a read-only page with names, addresses, kg, volumes and estimated arrival — no prices. Google Maps links are split every 10 points. "Download PDF" opens the same page in print mode. In the static demo the payload travels inside the URL (`#/r/<code>`); with Supabase it is stored under an unguessable token and read through the `get_shared_route` security-definer function (`supabase/migrations/20261201000000_delivery.sql`).
+
+The routing logic lives in `shared/delivery.js` and is covered by `tests/delivery.test.mjs`.
 
 ## How the agenda score works
 
@@ -217,13 +237,13 @@ npm install
 npm run dev
 ```
 
-Open the app and pick Camila Duarte, Henrique Lopes, Beatriz Nunes, or Renata Pacheco. `npm run build` then `npm run preview` serves the production PWA.
+Open the app and pick Camila Duarte, Henrique Lopes, Beatriz Nunes, or Renata Pacheco (Renata also sees **Delivery**). `npm run build` then `npm run preview` serves the production PWA.
 
 ```bash
-npm test          # priority score, agenda, audit, JWT, quota
+npm test          # priority score, agenda, audit, JWT, quota, delivery routing
 npm run lint
 pip install -r etl/requirements.txt
-pytest            # score, ERP join, transforms, JS/Python parity
+pytest            # score, ERP join, transforms, JS/Python parity, open orders
 python -m vale_verde_etl --date 2026-11-19 --promoter promo_camila
 ```
 
@@ -252,10 +272,10 @@ CI checks that `shared/fixture.json` still matches the generator.
 
 ```
 src/                     PWA
-shared/                  score, agenda, audit, fixture — imported by the PWA and the function
+shared/                  score, agenda, audit, delivery routing, fixture — imported by the PWA and the function
 netlify/functions/       POST /api/ai-audit
 supabase/migrations/     schema and RLS
-etl/vale_verde_etl/      extract, transform, load, score
+etl/vale_verde_etl/      extract, transform, load, score, open orders
 scripts/                 fixture generator, icons, screenshots
 docs/screenshots/        frames from a real run of the built app
 ```

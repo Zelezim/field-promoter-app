@@ -1,4 +1,5 @@
 import { contributions } from "../shared/score.js";
+import { renderDelivery } from "./delivery.js";
 import { presentAudit, emailBody, DEFAULT_DAILY_QUOTA } from "../shared/audit-core.js";
 import { STOCKOUT_REASONS } from "../shared/reasons.js";
 import { defaultCounts } from "../shared/demo.js";
@@ -36,7 +37,9 @@ function roleLabel(lang, role) {
 
 export function renderApp(state, model, route) {
   if (!model.user || route.name === "login") return renderLogin(state, model);
-  const body = route.name === "dashboard"
+  const body = route.name === "delivery" && model.user.role === "manager"
+    ? renderDelivery(state, model)
+    : route.name === "dashboard"
     ? renderDashboard(state, model)
     : route.name === "visit"
       ? renderVisit(state, model, route.stopId)
@@ -51,11 +54,12 @@ function shellStart(state, model, route) {
   const manager = user.role === "manager";
   const wide = state.ui.wide;
   const nav = `
-    <a class="${route.name !== "dashboard" ? "is-active" : ""}" href="#/agenda">${esc(t(lang, "nav_today"))}</a>
+    <a class="${route.name !== "dashboard" && route.name !== "delivery" ? "is-active" : ""}" href="#/agenda">${esc(t(lang, "nav_today"))}</a>
     ${manager ? `<a class="${route.name === "dashboard" ? "is-active" : ""}" href="#/dashboard">${esc(t(lang, "nav_dashboard"))}</a>` : ""}
+    ${manager ? `<a class="${route.name === "delivery" ? "is-active" : ""}" href="#/delivery" data-testid="nav-delivery">${esc(t(lang, "nav_delivery"))}</a>` : ""}
   `;
   return `
-    <div class="app ${wide ? "" : "is-narrow"}">
+    <div class="app ${wide ? "" : "is-narrow"}${route.name === "delivery" ? " is-full" : ""}">
       <aside class="rail">
         <a class="wordmark" href="${user.role === "manager" ? "#/dashboard" : "#/agenda"}">
           <span>${esc(t(lang, "brand"))}</span>

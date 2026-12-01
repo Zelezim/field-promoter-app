@@ -65,6 +65,28 @@ await page.goto(`${base}/?reset=1&lang=pt&as=promo_camila#/agenda`, { waitUntil:
 await page.getByTestId("agenda").waitFor();
 await shot("agenda-pt");
 
+await page.setViewportSize({ width: 1440, height: 1000 });
+await page.goto(`${base}/?reset=1&lang=pt&as=manager_renata#/delivery`, { waitUntil: "networkidle" });
+await page.getByTestId("delivery").waitFor();
+const plan0 = page.getByTestId("plan-0");
+const plan1 = page.getByTestId("plan-1");
+await plan0.locator('[data-action="dl-truck"]').nth(0).click();
+await plan1.locator('[data-action="dl-truck"]').nth(1).click();
+await plan0.locator('input[data-action="dl-sector"]').nth(0).check();
+await plan1.locator('[data-action="dl-all"]').click();
+await plan0.locator('[data-action="dl-optimize"]').click();
+await plan1.locator('[data-action="dl-optimize"]').click();
+await page.evaluate(() => window.scrollTo(0, 0));
+await shot("delivery");
+await page.evaluate(() => { delete navigator.share; });
+await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+await plan0.locator('[data-action="dl-share"]').click();
+const routeLink = await plan0.locator(".share-link a").getAttribute("href");
+await page.setViewportSize({ width: 820, height: 900 });
+await page.goto(routeLink, { waitUntil: "networkidle" });
+await page.getByTestId("shared-route").waitFor();
+await shot("delivery-route");
+
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
 phone.on("pageerror", (error) => {
   console.error("PAGEERROR", error);

@@ -11,6 +11,7 @@ import { derive } from "./model.js";
 import { demoPosition, draftFor } from "./render.js";
 import { renderApp } from "./render.js";
 import { boot, clearState, writeState } from "./state.js";
+import { handleDeliveryChange, handleDeliveryClick, handleDeliveryDrop, renderSharedRoute, sharedRouteUrl } from "./delivery.js";
 
 const app = document.querySelector("#app");
 const state = await boot();
@@ -21,6 +22,8 @@ function route() {
   if (parts[0] === "agenda") return { name: "agenda" };
   if (parts[0] === "visit" && parts[1]) return { name: "visit", stopId: decodeURIComponent(parts[1]) };
   if (parts[0] === "dashboard") return { name: "dashboard" };
+  if (parts[0] === "delivery") return { name: "delivery" };
+  if (parts[0] === "r" && parts[1]) return { name: "shared", code: parts[1], print: parts[2] === "print" };
   return { name: "login" };
 }
 
@@ -32,11 +35,16 @@ function draw() {
   model = derive(state);
   document.documentElement.lang = state.lang === "pt" ? "pt-BR" : "en";
   let current = route();
+  if (current.name === "shared") {
+    app.innerHTML = renderSharedRoute(state.lang, current.code);
+    if (current.print) setTimeout(() => window.print(), 400);
+    return;
+  }
   if (model.user && current.name === "login") {
     location.hash = homeHash(model.user);
     return;
   }
-  if (model.user?.role === "promoter" && current.name === "dashboard") {
+  if (model.user?.role === "promoter" && (current.name === "dashboard" || current.name === "delivery")) {
     location.hash = "#/agenda";
     return;
   }
@@ -157,6 +165,34 @@ document.body.addEventListener("click", async (event) => {
   const action = el.dataset.action;
   if (action === "noop") {
     event.stopPropagation();
+    return;
+  }
+  if (action === "print") {
+    window.print();
+    return;
+  }
+  if (action === "dl-share" || action === "dl-pdf") {
+    const plan = Number(el.dataset.plan);
+    if (action === "dl-pdf") {
+      const url = sharedRouteUrl(state, model, plan, true);
+      if (url) window.open(url, "_blank", "noopener");
+      return;
+    }
+    const url = sharedRouteUrl(state, model, plan);
+    if (!url) return;
+    state.ui.deliveryLinks = { ...(state.ui.deliveryLinks || {}), [plan]: url };
+    draw();
+    try {
+      if (navigator.share) await navigator.share({ title: "Rota de entrega", url });
+      else await navigator.clipboard?.writeText(url);
+    } catch {
+      /* cancelled or no clipboard: the link stays on screen */
+    }
+    return;
+  }
+  if (handleDeliveryClick(el, state, model)) {
+    await save();
+    draw();
     return;
   }
   if (action === "lang") {
@@ -350,6 +386,11 @@ document.body.addEventListener("click", async (event) => {
 
 document.body.addEventListener("change", async (event) => {
   const target = event.target;
+  if (handleDeliveryChange(target, state, model)) {
+    await save();
+    draw();
+    return;
+  }
   if (target.dataset.action === "promoter") {
     state.ui.promoterId = target.value;
     draw();
@@ -375,6 +416,25 @@ document.body.addEventListener("change", async (event) => {
   state.ui.notice = "";
   await save();
   draw();
+});
+
+let dragging = null;
+document.body.addEventListener("dragstart", (event) => {
+  dragging = event.target.closest?.(".order-list li") || null;
+  if (dragging) event.dataTransfer.effectAllowed = "move";
+});
+document.body.addEventListener("dragover", (event) => {
+  if (dragging && event.target.closest?.(".order-list li")) event.preventDefault();
+});
+document.body.addEventListener("drop", async (event) => {
+  const target = event.target.closest?.(".order-list li");
+  if (!dragging || !target) return;
+  event.preventDefault();
+  if (handleDeliveryDrop(dragging, target, state, model)) {
+    await save();
+    draw();
+  }
+  dragging = null;
 });
 
 window.addEventListener("hashchange", () => {
