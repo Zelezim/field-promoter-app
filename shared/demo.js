@@ -2,6 +2,7 @@ import fixture from "./fixture.json" with { type: "json" };
 import { buildAgenda, scheduledStops } from "./agenda.js";
 import { buildMockAudit } from "./audit-core.js";
 import { addDays, eachDate, startOfIsoWeek } from "./dates.js";
+import { pieceFactorKg } from "./weight.js";
 
 const CATEGORY_ORDER = ["cheese", "butter", "requeijao", "drink", "milk"];
 
@@ -70,7 +71,8 @@ export function defaultCounts(data, storeId) {
     const custom = preset[sku] || {};
     return {
       sku,
-      onHand: custom.onHand ?? product.facings * 2,
+      // By-weight products are stored in kg: two pieces per facing, times the catalog weight per piece.
+      onHand: custom.onHand ?? product.facings * 2 * (pieceFactorKg(product) ?? 1),
       facings: custom.facings ?? product.facings,
       reason: custom.reason || null,
     };

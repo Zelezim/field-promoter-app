@@ -128,7 +128,7 @@ export function twoOpt(seq, start, factor = DELIVERY_CONFIG.roadFactor) {
 
 /** Suggested order for one truck: nearest neighbour from the plant, then 2-opt. */
 export function optimizeOrder(stops, start = DELIVERY_CONFIG.plant, factor = DELIVERY_CONFIG.roadFactor) {
-  const located = stops.filter((s) => s.lat != null && s.lng != null);
+  const located = stops.filter(isLocated);
   const nn = nearestNeighbour(located, start, factor);
   return located.length < 3 ? nn : twoOpt(nn, start, factor);
 }
@@ -159,7 +159,13 @@ function hhmm(minutes) {
   return `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 }
 
-/** Arrival times and in-town km (first to last customer; the plant leg is shown apart). */
+export const isLocated = (stop) => stop.lat != null && stop.lng != null && Number.isFinite(Number(stop.lat)) && Number.isFinite(Number(stop.lng));
+
+/**
+ * Arrival times and in-town km (first to last customer; the plant leg is shown apart).
+ * A customer with no coordinates stays in the list (it still gets delivered) but cannot be placed on the
+ * chain: it has no ETA and adds no km, and the next located stop is measured from the last located one.
+ */
 export function itinerary(stops, cfg = DELIVERY_CONFIG) {
   const [h, m] = cfg.start.split(":").map(Number);
   let clock = h * 60 + m;
@@ -168,11 +174,16 @@ export function itinerary(stops, cfg = DELIVERY_CONFIG) {
   let driveMin = 0;
   let firstLegKm = 0;
   let firstLegMin = 0;
+  let previous = null;
+  let located = 0;
   stops.forEach((stop, i) => {
-    const from = i === 0 ? cfg.plant : stops[i - 1];
-    const km = roadKm(from, stop, cfg.roadFactor);
+    if (!isLocated(stop)) {
+      rows.push({ n: i + 1, stop, km: null, arrival: "", unlocated: true });
+      return;
+    }
+    const km = roadKm(previous ?? cfg.plant, stop, cfg.roadFactor);
     const min = (km / cfg.speedKmh) * 60;
-    if (i === 0) {
+    if (!previous) {
       firstLegKm = km;
       firstLegMin = min;
     } else {
@@ -180,22 +191,25 @@ export function itinerary(stops, cfg = DELIVERY_CONFIG) {
       driveMin += min;
     }
     clock += min;
-    rows.push({ n: i + 1, stop, km: i === 0 ? null : Math.round(km * 10) / 10, arrival: hhmm(clock) });
+    rows.push({ n: i + 1, stop, km: previous ? Math.round(km * 10) / 10 : null, arrival: hhmm(clock) });
     clock += cfg.minutesPerStop;
+    previous = stop;
+    located += 1;
   });
   return {
     rows,
+    unlocated: rows.filter((r) => r.unlocated).length,
     townKm: Math.round(townKm * 10) / 10,
-    townMin: Math.round(driveMin + stops.length * cfg.minutesPerStop),
+    townMin: Math.round(driveMin + located * cfg.minutesPerStop),
     firstLegKm: Math.round(firstLegKm),
     firstLegMin: Math.round(firstLegMin),
-    end: stops.length ? hhmm(clock - cfg.minutesPerStop) : cfg.start,
+    end: located ? hhmm(clock - cfg.minutesPerStop) : cfg.start,
   };
 }
 
 /** Google Maps directions links, at most 10 points each (origin + 8 waypoints + destination). */
 export function mapsLinks(stops, perLink = 10) {
-  const pts = stops.filter((s) => s.lat != null && s.lng != null).map((s) => `${Number(s.lat).toFixed(6)},${Number(s.lng).toFixed(6)}`);
+  const pts = stops.filter(isLocated).map((s) => `${Number(s.lat).toFixed(6)},${Number(s.lng).toFixed(6)}`);
   const links = [];
   for (let i = 0; i < pts.length; i += perLink - 1) {
     const part = pts.slice(i, i + perLink);
@@ -237,7 +251,7 @@ function fromBase64Url(code) {
 export function encodeSharedRoute(route) {
   const slim = {
     d: route.date, t: route.truck, s: route.start, c: route.color,
-    p: route.stops.map((s) => [s.name, s.address || "", s.city || "", Number(s.lat.toFixed(5)), Number(s.lng.toFixed(5)), Math.round(s.kg), Math.round(s.volumes || 0), s.arrival || ""]),
+    p: route.stops.map((s) => [s.name, s.address || "", s.city || "", isLocated(s) ? Number(Number(s.lat).toFixed(5)) : null, isLocated(s) ? Number(Number(s.lng).toFixed(5)) : null, Math.round(s.kg), Math.round(s.volumes || 0), s.arrival || ""]),
   };
   return toBase64Url(JSON.stringify(slim));
 }
@@ -250,9 +264,10 @@ export function decodeSharedRoute(code) {
       date: String(slim.d || ""), truck: String(slim.t || ""), start: String(slim.s || ""),
       color: /^#[0-9a-f]{6}$/i.test(slim.c || "") ? slim.c : "#2c5aa0",
       stops: slim.p.map(([name, address, city, lat, lng, kg, volumes, arrival], i) => ({
-        n: i + 1, name: String(name), address: String(address), city: String(city), lat: Number(lat), lng: Number(lng),
+        n: i + 1, name: String(name), address: String(address), city: String(city),
+        lat: lat == null ? null : Number(lat), lng: lng == null ? null : Number(lng),
         kg: Number(kg), volumes: Number(volumes), arrival: String(arrival),
-      })).filter((s) => Number.isFinite(s.lat) && Number.isFinite(s.lng)),
+      })).map((s) => (isLocated(s) ? s : { ...s, lat: null, lng: null })),
     };
   } catch {
     return null;

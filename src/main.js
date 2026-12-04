@@ -4,11 +4,21 @@ import "@fontsource/outfit/400.css";
 import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
 import "./styles.css";
-import { DEFAULT_DAILY_QUOTA, deviceAudit, requestAudit } from "./api.js";
+import { DEFAULT_DAILY_QUOTA, deviceAudit, requestAudit, requestTranscript } from "./api.js";
+import { applyBatch, batchIssues } from "../shared/stockout-batch.js";
+import { acceptsTyped, pieceFactorKg, quantityToStore } from "../shared/weight.js";
+import { maskReais, normalizeNote, normalizeTag } from "../shared/price.js";
+import { assessPoint } from "../shared/geo.js";
+import { pickAudioMime } from "../shared/audio.js";
+import { validateNewPassword, looksLikeEmail } from "../shared/password.js";
+import { minutesBetween, otherOpenVisit } from "../shared/visits.js";
+import { toneDataUrl } from "../shared/audio.js";
+import { adhocStop, addToBatch } from "./promoter.js";
+import { nextAdhocOrder } from "../shared/adhoc.js";
+import { TABS } from "./manage.js";
 import { shelfDataUrl } from "./shelf.js";
-import { distanceMeters } from "./format.js";
 import { derive } from "./model.js";
-import { demoPosition, draftFor } from "./render.js";
+import { demoNow, demoPosition, draftFor } from "./render.js";
 import { renderApp } from "./render.js";
 import { boot, clearState, writeState } from "./state.js";
 import { handleDeliveryChange, handleDeliveryClick, handleDeliveryDrop, renderSharedRoute, sharedRouteUrl } from "./delivery.js";
@@ -18,13 +28,21 @@ const state = await boot();
 let model = derive(state);
 
 function route() {
-  const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+  const parts = location.hash.replace(/^#\/?/, "").split("?")[0].split("/").filter(Boolean);
   if (parts[0] === "agenda") return { name: "agenda" };
   if (parts[0] === "visit" && parts[1]) return { name: "visit", stopId: decodeURIComponent(parts[1]) };
   if (parts[0] === "dashboard") return { name: "dashboard" };
   if (parts[0] === "delivery") return { name: "delivery" };
+  if (parts[0] === "forgot") return { name: "forgot" };
+  if (parts[0] === "set-password") return { name: "set-password" };
   if (parts[0] === "r" && parts[1]) return { name: "shared", code: parts[1], print: parts[2] === "print" };
   return { name: "login" };
+}
+
+function applyTheme() {
+  const dark = state.theme === "dark" || (!state.theme && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  if (!state.theme) state.theme = dark ? "dark" : "light";
 }
 
 function homeHash(user) {
@@ -34,10 +52,15 @@ function homeHash(user) {
 function draw() {
   model = derive(state);
   document.documentElement.lang = state.lang === "pt" ? "pt-BR" : "en";
+  applyTheme();
   let current = route();
   if (current.name === "shared") {
     app.innerHTML = renderSharedRoute(state.lang, current.code);
     if (current.print) setTimeout(() => window.print(), 400);
+    return;
+  }
+  if (current.name === "forgot" || current.name === "set-password") {
+    app.innerHTML = renderApp(state, model, current);
     return;
   }
   if (model.user && current.name === "login") {
@@ -73,6 +96,42 @@ function currentStop() {
 function ensureDraft(stop) {
   if (!state.drafts[stop.id]) state.drafts[stop.id] = draftFor(state, model, stop);
   return state.drafts[stop.id];
+}
+
+const today = () => model.fixture.demoToday;
+const visitFor = (stopId) => state.visits.find((v) => v.stopId === stopId) || null;
+const asPoint = (p) => ({ lat: p.lat, lng: p.lng, accuracyM: p.accuracyM ?? null });
+
+/** Arrival. Refuses when the promoter has another open visit; returns false then. */
+function openVisit(stop, point, auto = false) {
+  const existing = visitFor(stop.id);
+  if (existing?.checkinAt) return true;
+  const other = otherOpenVisit(state.visits, stop.promoterId, stop.id);
+  if (other) {
+    state.ui.notice = `open:${model.storesById[other.storeId].name}`;
+    return false;
+  }
+  const fields = {
+    status: "open",
+    checkinAt: point?.at || demoNow(today()),
+    checkoutAt: null,
+    durationMin: null,
+    noGps: !point,
+    checkin: point ? asPoint(point) : null,
+    checkout: null,
+    ...(auto ? { checkinAuto: true } : {}),
+  };
+  if (existing) Object.assign(existing, fields);
+  else state.visits.push({ id: `vis_${stop.id}`, stopId: stop.id, storeId: stop.storeId, promoterId: stop.promoterId, date: stop.date, ...fields });
+  return true;
+}
+
+/** Stock, a stock-out or a photo saved with no check-in yet: the arrival becomes that first record. */
+function touch(stop) {
+  if (model.user?.role !== "promoter" || model.user.id !== stop.promoterId) return;
+  if (visitFor(stop.id)?.checkinAt) return;
+  if (otherOpenVisit(state.visits, stop.promoterId, stop.id)) return;
+  openVisit(stop, null, true);
 }
 
 function auditPayload(stop, draft) {
@@ -116,7 +175,7 @@ function rememberAudit(stop, audit, servedBy, quota) {
 
 async function runAudit(stop) {
   const draft = ensureDraft(stop);
-  if (!draft.checkin) {
+  if (!visitFor(stop.id)?.checkinAt) {
     state.ui.notice = "checkin";
     draw();
     return;
@@ -157,6 +216,203 @@ async function runAudit(stop) {
   }
   await save();
   draw();
+}
+
+let recorder = null;
+
+function startRecording(sku) {
+  navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+    const mime = pickAudioMime((type) => MediaRecorder.isTypeSupported(type));
+    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const chunks = [];
+    const started = Date.now();
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || "audio/webm" });
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const item = state.ui.batch.find((row) => row.sku === sku);
+        const stop = currentStop();
+        if (item && stop) {
+          const note = { id: `note_${Date.now()}`, date: today(), storeId: stop.storeId, promoterId: stop.promoterId, sku, seconds: Math.max(1, Math.round((Date.now() - started) / 1000)), dataUrl: reader.result, transcript: null };
+          state.notes.push(note);
+          item.noteId = note.id;
+        }
+        state.ui.recording = null;
+        await save();
+        draw();
+      };
+      reader.readAsDataURL(blob);
+    };
+    recorder = rec;
+    rec.start();
+    state.ui.recording = sku;
+    draw();
+  }).catch(() => {
+    state.ui.notice = "mic";
+    draw();
+  });
+}
+
+function playNote(id) {
+  const note = state.notes.find((n) => n.id === id) || model.fixture.voiceNotes.find((n) => n.id === id);
+  if (!note) return;
+  const audio = new Audio(note.dataUrl || toneDataUrl(note.seconds));
+  audio.play().catch(() => {});
+}
+
+/** Click handlers of the field blocks and the manager desk. Returns true when it handled the action. */
+async function handleFieldClick(el, action, event) {
+  const stop = el.dataset.id ? stopById(el.dataset.id) : currentStop();
+  const persist = async () => {
+    await save();
+    draw();
+    return true;
+  };
+  switch (action) {
+    case "theme":
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      return persist();
+    case "tab":
+      if (TABS.includes(el.dataset.tab)) state.ui.tab = el.dataset.tab;
+      draw();
+      return true;
+    case "period":
+      state.ui.period = { kind: el.dataset.kind, from: state.ui.period.from, to: state.ui.period.to };
+      draw();
+      return true;
+    case "open-map":
+      state.ui.mapStopId = el.dataset.stop;
+      draw();
+      return true;
+    case "map-close":
+      state.ui.mapStopId = null;
+      draw();
+      return true;
+    case "play-note":
+      playNote(el.dataset.note);
+      return true;
+    case "transcribe": {
+      const note = state.notes.find((n) => n.id === el.dataset.note);
+      if (!note) {
+        const seeded = model.fixture.voiceNotes.find((n) => n.id === el.dataset.note);
+        if (seeded) state.ui.syncNote = "";
+        return true;
+      }
+      const result = await requestTranscript(note.dataUrl, `demo.${state.userId}`);
+      note.transcript = result.transcript;
+      note.notice = result.notice;
+      return persist();
+    }
+    case "price-toggle":
+      state.ui.priceOpen = { ...(state.ui.priceOpen || {}), [`${el.dataset.id}|${el.dataset.sku}`]: true };
+      draw();
+      return true;
+    case "price-tag": {
+      if (!stop) return true;
+      const draft = ensureDraft(stop);
+      const entry = (draft.prices[el.dataset.sku] ||= {});
+      entry.tag = entry.tag === el.dataset.tag ? null : normalizeTag(el.dataset.tag);
+      touch(stop);
+      return persist();
+    }
+    case "show-all":
+      state.ui.showAll = !state.ui.showAll;
+      draw();
+      return true;
+    case "batch-add":
+      state.ui.batch = addToBatch(state.ui.batch, { sku: el.dataset.sku });
+      draw();
+      return true;
+    case "batch-drop":
+      state.ui.batch = state.ui.batch.filter((row) => row.sku !== el.dataset.sku);
+      draw();
+      return true;
+    case "batch-reason": {
+      const item = state.ui.batch.find((row) => row.sku === el.dataset.sku);
+      if (item) item.reason = item.reason === el.dataset.reason ? "" : el.dataset.reason;
+      draw();
+      return true;
+    }
+    case "batch-register": {
+      if (!stop || batchIssues(state.ui.batch).length) return true;
+      const draft = applyBatch(ensureDraft(stop), state.ui.batch);
+      state.drafts[stop.id] = draft;
+      state.ui.batch = [];
+      touch(stop);
+      return persist();
+    }
+    case "rec-start":
+      if (typeof MediaRecorder !== "undefined" && navigator.mediaDevices?.getUserMedia) startRecording(el.dataset.sku);
+      return true;
+    case "rec-stop":
+      recorder?.stop();
+      return true;
+    case "note-demo": {
+      const item = state.ui.batch.find((row) => row.sku === el.dataset.sku);
+      const current = currentStop();
+      if (!item || !current) return true;
+      const seconds = 3;
+      const note = { id: `note_${Date.now()}`, date: today(), storeId: current.storeId, promoterId: current.promoterId, sku: item.sku, seconds, dataUrl: toneDataUrl(seconds), transcript: null };
+      state.notes.push(note);
+      item.noteId = note.id;
+      return persist();
+    }
+    case "drop-note": {
+      const item = state.ui.batch.find((row) => row.sku === el.dataset.sku);
+      if (item?.noteId) {
+        state.notes = state.notes.filter((n) => n.id !== item.noteId);
+        delete item.noteId;
+      }
+      draw();
+      return true;
+    }
+    case "adhoc-open":
+      Object.assign(state.ui, { adhocOpen: true, adhocTerm: "", adhocPick: null, adhocError: "" });
+      draw();
+      return true;
+    case "adhoc-close":
+      state.ui.adhocOpen = false;
+      draw();
+      return true;
+    case "adhoc-pick":
+      state.ui.adhocPick = el.dataset.store;
+      draw();
+      return true;
+    case "adhoc-shift":
+      state.ui.adhocShift = el.dataset.shift;
+      state.ui.adhocAfter = "";
+      draw();
+      return true;
+    case "adhoc-position":
+      state.ui.adhocPosition = el.dataset.position;
+      draw();
+      return true;
+    case "adhoc-save": {
+      const store = model.storesById[state.ui.adhocPick];
+      if (!store || model.user.role !== "promoter") return true;
+      try {
+        const mine = state.adhoc.filter((s) => s.date === today() && s.promoterId === model.user.id);
+        const stopRow = adhocStop({
+          date: today(), promoterId: model.user.id, store, shift: state.ui.adhocShift, position: state.ui.adhocPosition,
+          afterId: state.ui.adhocAfter, order: nextAdhocOrder(mine), addedBy: model.user.id,
+        });
+        if (state.adhoc.some((s) => s.id === stopRow.id)) throw new Error("dup");
+        state.adhoc.push(stopRow);
+        state.ui.adhocOpen = false;
+        state.ui.adhocError = "";
+      } catch (error) {
+        state.ui.adhocError = { after: state.lang === "pt" ? "Escolha depois de qual loja." : "Choose which store it follows.", dup: state.lang === "pt" ? "Esta loja já está na agenda de hoje." : "This store is already on today's agenda." }[error.message] || String(error.message);
+        draw();
+        return true;
+      }
+      return persist();
+    }
+    default:
+      void event;
+      return false;
+  }
 }
 
 document.body.addEventListener("click", async (event) => {
@@ -236,9 +492,12 @@ document.body.addEventListener("click", async (event) => {
     const stop = stopById(el.dataset.id);
     if (!stop) return;
     const draft = ensureDraft(stop);
-    draft.checkin = demoPosition(model.storesById[stop.storeId]);
+    const point = demoPosition(model.storesById[stop.storeId], today());
+    if (openVisit(stop, point)) {
+      draft.checkin = point;
+      state.ui.notice = "";
+    }
     state.ui.geo = "";
-    state.ui.notice = "";
     await save();
     draw();
     return;
@@ -255,21 +514,20 @@ document.body.addEventListener("click", async (event) => {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const store = model.storesById[stop.storeId];
-        const distance = distanceMeters(store.lat, store.lng, position.coords.latitude, position.coords.longitude);
-        if (distance > 150) {
-          state.ui.geo = "far";
-          state.ui.geoDistance = distance;
-          draw();
-          return;
-        }
-        const draft = ensureDraft(stop);
-        draft.checkin = {
+        const point = {
           lat: position.coords.latitude,
           lng: position.coords.longitude,
-          at: new Date().toISOString(),
-          distanceM: Math.round(distance),
+          accuracyM: Math.round(position.coords.accuracy),
+          at: demoNow(today()),
           source: "device",
         };
+        // The point is always recorded; a far one raises an alert on the manager's map instead of blocking the promoter.
+        point.distanceM = assessPoint(point, store).meters;
+        const draft = ensureDraft(stop);
+        if (openVisit(stop, point)) {
+          draft.checkin = point;
+          state.ui.notice = "";
+        }
         state.ui.geo = "";
         await save();
         draw();
@@ -290,22 +548,7 @@ document.body.addEventListener("click", async (event) => {
     if (!count) return;
     const cap = el.dataset.field === "facings" ? 24 : 99;
     count[el.dataset.field] = Math.min(cap, Math.max(0, count[el.dataset.field] + Number(el.dataset.delta)));
-    await save();
-    draw();
-    return;
-  }
-  if (action === "reason") {
-    const stop = stopById(el.dataset.id);
-    if (!stop) return;
-    const draft = ensureDraft(stop);
-    const existing = draft.stockouts.find((row) => row.sku === el.dataset.sku);
-    if (existing && existing.reason === el.dataset.reason) {
-      draft.stockouts = draft.stockouts.filter((row) => row.sku !== el.dataset.sku);
-    } else if (existing) {
-      existing.reason = el.dataset.reason;
-    } else {
-      draft.stockouts.push({ sku: el.dataset.sku, reason: el.dataset.reason });
-    }
+    touch(stop);
     await save();
     draw();
     return;
@@ -315,6 +558,7 @@ document.body.addEventListener("click", async (event) => {
     if (!stop) return;
     const draft = ensureDraft(stop);
     draft.photos[el.dataset.kind] = shelfDataUrl(draft.counts, model.productsBySku);
+    touch(stop);
     await save();
     draw();
     return;
@@ -327,8 +571,8 @@ document.body.addEventListener("click", async (event) => {
   if (action === "complete") {
     const stop = stopById(el.dataset.id);
     if (!stop) return;
-    const draft = ensureDraft(stop);
-    if (!draft.checkin) {
+    const visit = visitFor(stop.id);
+    if (!visit?.checkinAt) {
       state.ui.notice = "checkin";
       draw();
       return;
@@ -338,23 +582,18 @@ document.body.addEventListener("click", async (event) => {
       draw();
       return;
     }
-    state.visits.push({
-      id: `vis_${stop.id}`,
-      stopId: stop.id,
-      storeId: stop.storeId,
-      promoterId: stop.promoterId,
-      date: stop.date,
-      status: "completed",
-      checkedInAt: draft.checkin.at,
-      lat: draft.checkin.lat,
-      lng: draft.checkin.lng,
-      distanceM: draft.checkin.distanceM,
-    });
+    // Check-out: the departure is a second point near the store, and the visit closes.
+    const store = model.storesById[stop.storeId];
+    const out = { ...demoPosition(store, today()), lat: store.lat - 0.00006, lng: store.lng + 0.00004 };
+    let leftAt = out.at;
+    if (leftAt <= visit.checkinAt) leftAt = new Date(Date.parse(visit.checkinAt) + 5 * 60000).toISOString().replace(/\.\d+Z$/, "Z");
+    Object.assign(visit, { status: "completed", checkoutAt: leftAt, checkout: asPoint(out), durationMin: minutesBetween(visit.checkinAt, leftAt) });
     state.ui.notice = "";
     await save();
     draw();
     return;
   }
+  if (await handleFieldClick(el, action, event)) return;
   if (action === "sync") {
     const pending = state.audits.filter((audit) => audit.servedBy === "device" && !audit.synced);
     if (!pending.length) {
@@ -396,6 +635,7 @@ document.body.addEventListener("change", async (event) => {
     draw();
     return;
   }
+  if (await handleFieldChange(target)) return;
   if (target.dataset.action !== "photo") return;
   const file = target.files?.[0];
   const stop = currentStop();
@@ -415,6 +655,99 @@ document.body.addEventListener("change", async (event) => {
   draft.photos[target.dataset.kind] = dataUrl;
   state.ui.notice = "";
   await save();
+  draw();
+});
+
+/** Typed fields commit on change (blur or Enter) so a redraw never steals focus mid-typing. */
+async function handleFieldChange(target) {
+  const action = target.dataset.action;
+  const stop = target.dataset.id ? stopById(target.dataset.id) : currentStop();
+  const persist = async () => {
+    await save();
+    draw();
+    return true;
+  };
+  switch (action) {
+    case "team":
+      state.ui.team = target.value;
+      draw();
+      return true;
+    case "period-from":
+    case "period-to": {
+      const key = action === "period-from" ? "from" : "to";
+      const p = state.ui.period;
+      const next = { ...p, kind: "custom", [key]: target.value || null };
+      next.from ||= next.to;
+      next.to ||= next.from;
+      state.ui.period = next;
+      draw();
+      return true;
+    }
+    case "day":
+      state.ui.day = target.value || null;
+      draw();
+      return true;
+    case "adhoc-after":
+      state.ui.adhocAfter = target.value;
+      draw();
+      return true;
+    case "qty": {
+      if (!stop) return true;
+      const draft = ensureDraft(stop);
+      const count = draft.counts.find((row) => row.sku === target.dataset.sku);
+      if (!count) return true;
+      const factor = pieceFactorKg(model.productsBySku[count.sku]);
+      if (!acceptsTyped(target.value)) return persist();
+      const stored = quantityToStore(target.value, factor);
+      count.onHand = stored == null ? 0 : Math.min(stored, 9999);
+      touch(stop);
+      return persist();
+    }
+    case "price": {
+      if (!stop) return true;
+      const draft = ensureDraft(stop);
+      const entry = (draft.prices[target.dataset.sku] ||= {});
+      entry.price = maskReais(target.value, state.lang).value;
+      touch(stop);
+      return persist();
+    }
+    case "price-note": {
+      if (!stop) return true;
+      const draft = ensureDraft(stop);
+      const entry = (draft.prices[target.dataset.sku] ||= {});
+      entry.note = normalizeNote(target.value);
+      return persist();
+    }
+    default:
+      return false;
+  }
+}
+
+document.body.addEventListener("input", (event) => {
+  const target = event.target;
+  if (target.dataset?.action !== "adhoc-term") return;
+  state.ui.adhocTerm = target.value;
+  const pos = target.selectionStart;
+  draw();
+  const again = app.querySelector("[data-action=adhoc-term]");
+  again?.focus();
+  again?.setSelectionRange(pos, pos);
+});
+
+document.body.addEventListener("submit", (event) => {
+  const form = event.target.closest?.("form[data-form]");
+  if (!form) return;
+  event.preventDefault();
+  const data = new FormData(form);
+  state.ui.authError = "";
+  if (form.dataset.form === "forgot") {
+    if (!looksLikeEmail(data.get("email"))) state.ui.authError = "email";
+    else state.ui.authNotice = "forgot";
+  } else if (form.dataset.form === "set-password") {
+    const problem = validateNewPassword(String(data.get("password") || ""), String(data.get("confirm") || ""));
+    if (problem) state.ui.authError = problem;
+    else state.ui.authNotice = "password-set";
+  }
   draw();
 });
 
@@ -439,13 +772,17 @@ document.body.addEventListener("drop", async (event) => {
 
 window.addEventListener("hashchange", () => {
   state.ui.notice = "";
+  state.ui.authError = "";
+  if (!/^#\/login/.test(location.hash)) state.ui.authNotice = "";
+  state.ui.mapStopId = null;
+  state.ui.batch = [];
   state.ui.scoreStopId = null;
   draw();
 });
 
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && state.ui.scoreStopId) {
-    state.ui.scoreStopId = null;
+  if (event.key === "Escape" && (state.ui.scoreStopId || state.ui.mapStopId || state.ui.adhocOpen)) {
+    Object.assign(state.ui, { scoreStopId: null, mapStopId: null, adhocOpen: false });
     draw();
   }
 });

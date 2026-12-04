@@ -1,7 +1,13 @@
 import { contributions } from "../shared/score.js";
 import { renderDelivery } from "./delivery.js";
+import { renderManagement } from "./manage.js";
+import { renderMapDialog } from "./checkin-map.js";
+import { logoUrl, renderForgot, renderSetPassword } from "./auth-screens.js";
+import { adhocDialog, priceBlock, quantityCell, stockoutBlock, timesLine, visitOf } from "./promoter.js";
+import { roleTitle } from "../shared/roles.js";
+import { canSeeTimes, isOpen, otherOpenVisit, splitAgenda, storeState } from "../shared/visits.js";
+import { L } from "./text.js";
 import { presentAudit, emailBody, DEFAULT_DAILY_QUOTA } from "../shared/audit-core.js";
-import { STOCKOUT_REASONS } from "../shared/reasons.js";
 import { defaultCounts } from "../shared/demo.js";
 import { t } from "./i18n.js";
 import {
@@ -16,7 +22,7 @@ import {
   scoreTone,
   weekRange,
 } from "./format.js";
-import { activePromoterId, isDone, stockoutRows } from "./model.js";
+import { activePromoterId, isDone } from "./model.js";
 
 function draftFor(state, model, stop) {
   if (state.drafts[stop.id]) return state.drafts[stop.id];
@@ -26,25 +32,22 @@ function draftFor(state, model, stop) {
     stockouts: seeded.filter((row) => row.reason).map((row) => ({ sku: row.sku, reason: row.reason })),
     photos: { before: null, after: null },
     checkin: null,
+    prices: {},
   };
 }
 
-function roleLabel(lang, role) {
-  if (role === "manager") return t(lang, "role_manager");
-  if (role === "seller") return t(lang, "role_seller");
-  return t(lang, "role_promoter");
-}
-
 export function renderApp(state, model, route) {
+  if (route.name === "forgot") return renderForgot(state);
+  if (route.name === "set-password") return renderSetPassword(state, location.href);
   if (!model.user || route.name === "login") return renderLogin(state, model);
   const body = route.name === "delivery" && model.user.role === "manager"
     ? renderDelivery(state, model)
     : route.name === "dashboard"
-    ? renderDashboard(state, model)
+    ? renderManagement(state, model)
     : route.name === "visit"
       ? renderVisit(state, model, route.stopId)
       : renderAgenda(state, model);
-  return `${shellStart(state, model, route)}${body}${scoreDialog(state, model)}</div></div>`;
+  return `${shellStart(state, model, route)}${body}${scoreDialog(state, model)}${renderMapDialog(state, model)}${adhocDialog(state, model)}</div></div>`;
 }
 
 function shellStart(state, model, route) {
@@ -62,6 +65,7 @@ function shellStart(state, model, route) {
     <div class="app ${wide ? "" : "is-narrow"}${route.name === "delivery" ? " is-full" : ""}">
       <aside class="rail">
         <a class="wordmark" href="${user.role === "manager" ? "#/dashboard" : "#/agenda"}">
+          <img class="logo" src="${esc(logoUrl)}" alt="" width="36" height="36" />
           <span>${esc(t(lang, "brand"))}</span>
           <strong>${esc(t(lang, "product"))}</strong>
         </a>
@@ -69,12 +73,13 @@ function shellStart(state, model, route) {
         <div class="rail-foot">
           <div class="who">
             <b>${esc(user.name)}</b>
-            <span>${esc(roleLabel(lang, user.role))}${user.routeName ? ` · ${esc(user.routeName)}` : ""}</span>
+            <span>${esc(roleTitle(user.role, user.jobTitle, lang))}${user.routeName && user.role === "promoter" ? ` · ${esc(user.routeName)}` : ""}</span>
           </div>
           <div class="segment" role="group" aria-label="Language">
             <button type="button" data-action="lang" data-lang="pt" data-testid="lang-pt" class="${lang === "pt" ? "is-active" : ""}">PT</button>
             <button type="button" data-action="lang" data-lang="en" data-testid="lang-en" class="${lang === "en" ? "is-active" : ""}">EN</button>
           </div>
+          ${themeButton(state)}
           <button type="button" class="text-btn" data-action="reset">${esc(t(lang, "reset"))}</button>
           ${state.ui.installPrompt ? `<button type="button" class="text-btn" data-action="install">${esc(t(lang, "install"))}</button>` : ""}
         </div>
@@ -89,6 +94,11 @@ function shellStart(state, model, route) {
         </div>
         ${wide ? "" : `<nav class="tabbar">${nav}</nav>`}
   `;
+}
+
+export function themeButton(state) {
+  const dark = state.theme === "dark";
+  return `<button type="button" class="text-btn theme-btn" data-action="theme" data-testid="theme-toggle" aria-pressed="${dark}">${esc(dark ? L(state.lang, "Tema claro", "Light theme") : L(state.lang, "Tema escuro", "Dark theme"))}</button>`;
 }
 
 function syncText(lang, note) {
@@ -106,6 +116,7 @@ function renderLogin(state, model) {
     <div class="login">
       <section class="login-brand">
         <div>
+          <img class="logo-big" src="${esc(logoUrl)}" alt="" width="64" height="64" />
           <p class="kicker">${esc(t(lang, "login_kicker"))}</p>
           <h1>${esc(t(lang, "product"))}</h1>
           <p class="brand-name">${esc(t(lang, "brand"))}</p>
@@ -121,18 +132,21 @@ function renderLogin(state, model) {
           <button type="button" data-action="lang" data-lang="pt" data-testid="lang-pt" class="${lang === "pt" ? "is-active" : ""}">PT</button>
           <button type="button" data-action="lang" data-lang="en" data-testid="lang-en" class="${lang === "en" ? "is-active" : ""}">EN</button>
         </div>
+        ${themeButton(state)}
         <h2>${esc(t(lang, "choose"))}</h2>
+        ${state.ui.authNotice === "password-set" ? `<p class="note ok">${esc(L(lang, "Senha definida.", "Password set."))}</p>` : ""}
         <div class="personas">
           ${people.map((person) => `
             <button type="button" class="persona" data-action="login" data-user="${esc(person.id)}" data-testid="persona-${esc(person.id)}">
               <span class="avatar">${esc(initials(person.name))}</span>
               <span>
                 <b>${esc(person.name)}</b>
-                <small>${esc(roleLabel(lang, person.role))}${person.routeName ? ` · ${esc(person.routeName)}` : ""}</small>
+                <small>${esc(roleTitle(person.role, person.jobTitle, lang))}${person.routeName && person.role === "promoter" ? ` · ${esc(person.routeName)}` : ""}</small>
               </span>
             </button>
           `).join("")}
         </div>
+        <p class="auth-links"><a href="#/forgot" data-testid="forgot-link">${esc(L(lang, "Esqueci minha senha", "Forgot my password"))}</a> · <a href="#/set-password?type=invite">${esc(L(lang, "Definir senha", "Set password"))}</a></p>
       </section>
     </div>
   `;
@@ -146,10 +160,11 @@ function renderAgenda(state, model) {
   const lang = state.lang;
   const promoterId = activePromoterId(state, model);
   const stops = model.agenda.filter((stop) => stop.promoterId === promoterId);
-  const done = stops.filter((stop) => isDone(state, stop.id)).length;
+  const parts = splitAgenda(stops, state.visits);
   const promoter = model.peopleById[promoterId];
   const range = weekRange(model.fixture.demoToday);
-  const promoterSelect = model.user.role === "manager" ? `
+  const isPromoter = model.user.role === "promoter";
+  const promoterSelect = !isPromoter ? `
     <label class="picker">${esc(t(lang, "promoter_pick"))}
       <select data-action="promoter">
         ${model.fixture.people.filter((person) => person.role === "promoter").map((person) => `
@@ -158,6 +173,7 @@ function renderAgenda(state, model) {
       </select>
     </label>
   ` : "";
+  const open = state.visits.find((v) => v.promoterId === promoterId && isOpen(v));
   const groups = ["morning", "afternoon"].map((shift) => {
     const items = stops.filter((stop) => stop.shift === shift);
     if (!items.length) return "";
@@ -176,10 +192,14 @@ function renderAgenda(state, model) {
         <div>
           <p class="kicker">${esc(promoter.routeName)} · ${esc(t(lang, "week_of", { start: formatDay(range.start, lang), end: formatDay(range.end, lang) }))}</p>
           <h2>${esc(formatLong(model.fixture.demoToday, lang))}</h2>
-          <p class="quiet">${esc(t(lang, "progress", { done, total: stops.length }))}</p>
+          <p class="quiet" data-testid="progress">${esc(t(lang, "progress", { done: parts.done.length, total: stops.length }))}${parts.in_progress.length ? ` · ${esc(L(lang, `${parts.in_progress.length} em andamento`, `${parts.in_progress.length} in progress`))}` : ""}</p>
         </div>
-        ${promoterSelect}
+        <div class="head-actions">
+          ${promoterSelect}
+          ${isPromoter ? `<button type="button" class="primary" data-action="adhoc-open" data-testid="adhoc-open">+ ${esc(L(lang, "Adicionar cliente", "Add client"))}</button>` : ""}
+        </div>
       </header>
+      ${open && isPromoter ? `<p class="note open-note" data-testid="open-visit-note">${esc(L(lang, "Visita em andamento em", "Visit in progress at"))} <a href="#/visit/${encodeURIComponent(open.stopId)}">${esc(model.storesById[open.storeId].name)}</a>. ${esc(L(lang, "Faça o check-out antes de abrir outra loja.", "Check out before opening another store."))}</p>` : ""}
       ${groups}
     </main>
   `;
@@ -188,21 +208,24 @@ function renderAgenda(state, model) {
 function stopCard(state, model, stop) {
   const lang = state.lang;
   const store = model.storesById[stop.storeId];
-  const done = isDone(state, stop.id);
+  const visit = visitOf(state, stop.id);
+  const status = storeState(visit);
+  const times = canSeeTimes(model.user.role) ? timesLine(lang, visit) : "";
   return `
-    <article class="stop ${done ? "is-done" : ""}">
+    <article class="stop ${status === "done" ? "is-done" : ""} ${status === "in_progress" ? "is-open" : ""}">
       <button type="button" class="stop-open" data-action="open-stop" data-id="${esc(stop.id)}" data-testid="stop-${esc(stop.storeId)}">
-        <span class="order">${String(stop.order).padStart(2, "0")}</span>
+        <span class="order">${stop.adhoc ? "+" : String(stop.order).padStart(2, "0")}</span>
         <span class="stop-copy">
           <b>${esc(store.name)}</b>
           <small>${esc(store.city)} · ${esc(t(lang, `channel_${store.channel}`))}</small>
-          <span class="chips">${chips(lang, stop, store)}</span>
-          <small class="meta">${esc(t(lang, "shipped"))} ${esc(formatMoney(stop.volumeCents, lang))} · ${esc(recencyLabel(lang, stop))}</small>
+          <span class="chips">${stop.adhoc ? `<i class="chip chip-info">${esc(L(lang, "Avulsa", "Ad-hoc"))}</i>` : ""}${status === "in_progress" ? `<i class="chip chip-warn">${esc(L(lang, "Em andamento", "In progress"))}</i>` : ""}${chips(lang, stop, store)}</span>
+          ${times ? `<small class="meta times" data-testid="times">${esc(times)}</small>` : ""}
+          ${stop.adhoc ? "" : `<small class="meta">${esc(t(lang, "shipped"))} ${esc(formatMoney(stop.volumeCents, lang))} · ${esc(recencyLabel(lang, stop))}</small>`}
         </span>
       </button>
-      <button type="button" class="score tone-${scoreTone(stop.score)}" style="--p:${stop.score}" data-action="open-score" data-id="${esc(stop.id)}" data-testid="score-${esc(stop.storeId)}" aria-label="${esc(t(lang, "why"))}">
+      ${stop.adhoc ? "" : `<button type="button" class="score tone-${scoreTone(stop.score)}" style="--p:${stop.score}" data-action="open-score" data-id="${esc(stop.id)}" data-testid="score-${esc(stop.storeId)}" aria-label="${esc(t(lang, "why"))}">
         <b>${stop.score.toFixed(1)}</b>
-      </button>
+      </button>`}
     </article>
   `;
 }
@@ -232,10 +255,11 @@ function renderVisit(state, model, stopId) {
   const store = model.storesById[stop.storeId];
   const seller = model.peopleById[store.sellerId];
   const draft = draftFor(state, model, stop);
+  const visit = visitOf(state, stop.id);
   const done = isDone(state, stop.id);
   const readonly = model.user.role !== "promoter" || model.user.id !== stop.promoterId;
   const audit = auditFor(state, stop, lang);
-  const checkin = draft.checkin;
+  const checkin = Boolean(visit?.checkinAt);
   return `
     <main class="page visit" data-testid="visit">
       <a class="back" href="#/agenda">${esc(t(lang, "back"))}</a>
@@ -244,19 +268,21 @@ function renderVisit(state, model, stopId) {
           <p class="kicker">${esc(t(lang, stop.shift))} · ${esc(t(lang, "order", { n: stop.order }))}</p>
           <h2>${esc(store.name)}</h2>
           <p class="quiet">${esc(store.address)}, ${esc(store.city)} · ${esc(t(lang, "seller"))}: ${esc(seller.name)}</p>
+          ${canSeeTimes(model.user.role) && visit?.checkinAt ? `<p class="quiet small times">${esc(timesLine(lang, visit))}</p>` : ""}
         </div>
-        <button type="button" class="score tone-${scoreTone(stop.score)}" style="--p:${stop.score}" data-action="open-score" data-id="${esc(stop.id)}" aria-label="${esc(t(lang, "why"))}">
+        ${stop.adhoc ? `<i class="chip chip-info">${esc(L(lang, "Visita avulsa", "Ad-hoc visit"))}</i>` : `<button type="button" class="score tone-${scoreTone(stop.score)}" style="--p:${stop.score}" data-action="open-score" data-id="${esc(stop.id)}" aria-label="${esc(t(lang, "why"))}">
           <b>${stop.score.toFixed(1)}</b>
-        </button>
+        </button>`}
       </header>
       ${readonly ? `<p class="note">${esc(t(lang, "readonly"))}</p>` : ""}
-      ${checkinBlock(lang, store, stop, checkin, state, readonly || done)}
-      ${countBlock(lang, model, stop, draft, readonly || done)}
+      ${checkinBlock(lang, store, stop, visit, draft.checkin, state, model.storesById, readonly || done)}
+      ${countBlock(state, model, stop, draft, readonly || done)}
+      ${stockoutBlock(state, model, stop, draft, readonly || done)}
       ${photoBlock(lang, draft, readonly || done)}
-      ${auditBlock(state, lang, audit, readonly || done, Boolean(checkin))}
+      ${auditBlock(state, lang, audit, readonly || done, checkin)}
       <div class="visit-actions">
         ${done ? `<p class="done-flag">${esc(t(lang, "completed"))}</p>` : `
-          <button type="button" class="primary" data-action="complete" data-id="${esc(stop.id)}" ${readonly || !checkin || !audit ? "disabled" : ""}>${esc(t(lang, "complete"))}</button>
+          <button type="button" class="primary" data-action="complete" data-id="${esc(stop.id)}" data-testid="complete" ${readonly || !checkin || !audit ? "disabled" : ""}>${esc(L(lang, "Fazer check-out e concluir", "Check out and finish"))}</button>
         `}
         ${state.ui.notice ? `<p class="note warn">${esc(noticeText(lang, state.ui.notice))}</p>` : ""}
       </div>
@@ -269,54 +295,61 @@ function noticeText(lang, notice) {
   if (notice === "audit") return t(lang, "audit_missing");
   if (notice === "quota") return t(lang, "quota_block");
   if (notice === "photo") return t(lang, "photo_large");
+  if (notice.startsWith("open:")) return L(lang, `Você já tem uma visita aberta em ${notice.slice(5)}. Faça o check-out dela primeiro.`, `You already have an open visit at ${notice.slice(5)}. Check out of it first.`);
   return notice;
 }
 
-function checkinBlock(lang, store, stop, checkin, state, locked) {
+function checkinBlock(lang, store, stop, visit, point, state, names, locked) {
   let status = `<p class="quiet">${esc(t(lang, "checkin_help"))}</p>`;
   if (state.ui.geo === "wait") status = `<p class="quiet">${esc(t(lang, "geo_wait"))}</p>`;
   if (state.ui.geo === "denied") status = `<p class="note warn">${esc(t(lang, "checkin_denied"))}</p>`;
   if (state.ui.geo === "far" && state.ui.geoDistance != null) {
     status = `<p class="note warn">${esc(t(lang, "checkin_far", { distance: formatDistance(state.ui.geoDistance) }))}</p>`;
   }
-  if (checkin) {
-    status = `<p class="note ok">${esc(t(lang, "checkin_ok", { distance: formatDistance(checkin.distanceM) }))}</p>`;
+  const other = otherOpenVisit(state.visits, stop.promoterId, stop.id);
+  if (!visit?.checkinAt && other) {
+    status = `<p class="note warn" data-testid="other-open">${esc(L(lang, "Há outra visita aberta:", "Another visit is open:"))} <a href="#/visit/${encodeURIComponent(other.stopId)}">${esc(names[other.storeId]?.name || other.storeId)}</a>. ${esc(L(lang, "Faça o check-out dela antes de abrir esta.", "Check out of it before opening this one."))}</p>`;
+  }
+  if (visit?.checkinAt) {
+    status = visit.checkinAuto
+      ? `<p class="note ok">${esc(L(lang, "Chegada registrada ao salvar o primeiro registro (sem GPS).", "Arrival recorded with your first record (no GPS)."))}</p>`
+      : `<p class="note ok">${esc(point?.distanceM != null ? t(lang, "checkin_ok", { distance: formatDistance(point.distanceM) }) : L(lang, "Check-in feito.", "Checked in."))}</p>`;
   }
   return `
     <section class="card">
       <h3>1 · ${esc(t(lang, "checkin"))}</h3>
       ${status}
-      ${locked || checkin ? "" : `
+      ${locked || visit?.checkinAt ? "" : `
         <div class="row-actions">
-          <button type="button" class="primary" data-action="checkin-demo" data-id="${esc(stop.id)}" data-testid="checkin-demo">${esc(t(lang, "checkin_demo"))}</button>
-          <button type="button" class="ghost" data-action="checkin-device" data-id="${esc(stop.id)}">${esc(t(lang, "checkin_device"))}</button>
+          <button type="button" class="primary" data-action="checkin-demo" data-id="${esc(stop.id)}" data-testid="checkin-demo" ${other ? "disabled" : ""}>${esc(t(lang, "checkin_demo"))}</button>
+          <button type="button" class="ghost" data-action="checkin-device" data-id="${esc(stop.id)}" ${other ? "disabled" : ""}>${esc(t(lang, "checkin_device"))}</button>
         </div>
       `}
     </section>
   `;
 }
 
-function countBlock(lang, model, stop, draft, locked) {
+function countBlock(state, model, stop, draft, locked) {
+  const lang = state.lang;
   const rows = draft.counts.map((count) => {
     const product = model.productsBySku[count.sku];
-    const reason = draft.stockouts.find((row) => row.sku === count.sku)?.reason || "";
-    const showReasons = count.onHand === 0 || reason;
+    const weight = quantityCell(lang, stop.id, count, product, locked);
     return `
       <div class="sku">
         <div>
           <b>${esc(productName(product, lang))}</b>
           <small>${esc(t(lang, `cat_${product.category}`))} · ${esc(product.sku)} · ${esc(t(lang, "target", { n: product.facings }))}</small>
         </div>
-        ${stepper(lang, stop.id, count, "onHand", locked)}
+        ${weight || stepper(lang, stop.id, count, "onHand", locked)}
         ${stepper(lang, stop.id, count, "facings", locked)}
-        ${showReasons ? reasonPicker(lang, stop.id, count.sku, reason, locked) : ""}
+        <div class="sku-extra">${priceBlock(state, lang, stop.id, count.sku, locked)}</div>
       </div>
     `;
   }).join("");
   return `
     <section class="card">
       <h3>2 · ${esc(t(lang, "count"))}</h3>
-      <p class="quiet">${esc(t(lang, "stockout_help"))}</p>
+      <p class="quiet">${esc(L(lang, "Conte o estoque e as frentes. Itens vendidos por peso entram em peças e ficam guardados em kg. A ruptura é registrada no próximo bloco.", "Count stock and facings. By-weight items are typed in pieces and kept in kg. Stock-outs are registered in the next block."))}</p>
       <div class="sku-head"><span></span><span>${esc(t(lang, "on_hand"))}</span><span>${esc(t(lang, "facings"))}</span></div>
       ${rows}
     </section>
@@ -333,20 +366,10 @@ function stepper(lang, stopId, count, field, locked) {
   `;
 }
 
-function reasonPicker(lang, stopId, sku, current, locked) {
-  return `
-    <div class="reasons">
-      ${STOCKOUT_REASONS.map((reason) => `
-        <button type="button" class="chip ${current === reason ? "chip-alert" : ""}" data-action="reason" data-id="${esc(stopId)}" data-sku="${esc(sku)}" data-reason="${reason}" aria-pressed="${current === reason}" ${locked ? "disabled" : ""}>${esc(t(lang, `reason_${reason}`))}</button>
-      `).join("")}
-    </div>
-  `;
-}
-
 function photoBlock(lang, draft, locked) {
   return `
     <section class="card">
-      <h3>3 · ${esc(t(lang, "photo"))}</h3>
+      <h3>4 · ${esc(t(lang, "photo"))}</h3>
       <p class="quiet">${esc(t(lang, "photo_help"))}</p>
       <div class="photos">
         ${photoSlot(lang, "before", draft.photos.before, locked)}
@@ -381,7 +404,7 @@ function auditBlock(state, lang, audit, locked, checkedIn) {
   const remaining = quota ? quota.remaining : Math.max(DEFAULT_DAILY_QUOTA - state.deviceQuotaUsed, 0);
   return `
     <section class="card" data-testid="audit-panel">
-      <h3>4 · ${esc(t(lang, "audit"))}</h3>
+      <h3>5 · ${esc(t(lang, "audit"))}</h3>
       <p class="quiet">${esc(t(lang, "quota", { remaining }))}</p>
       ${locked && !audit ? "" : audit ? "" : `
         <button type="button" class="primary" data-action="run-audit" data-testid="run-audit" ${state.ui.busy || !checkedIn ? "disabled" : ""}>${esc(state.ui.busy ? t(lang, "running") : t(lang, "run_audit"))}</button>
@@ -504,140 +527,21 @@ function scoreDialog(state, model) {
   `;
 }
 
-function renderDashboard(state, model) {
-  const lang = state.lang;
-  const today = model.fixture.demoToday;
-  const range = weekRange(today);
-  const doneIds = new Set(state.visits.filter((visit) => visit.status === "completed").map((visit) => visit.stopId));
-  const weekStops = model.schedule.filter((stop) => stop.date <= today);
-  const weekDone = weekStops.filter((stop) => doneIds.has(stop.id)).length;
-  const todayStops = model.agenda;
-  const todayDone = todayStops.filter((stop) => doneIds.has(stop.id)).length;
-  const stockouts = stockoutRows(state, model);
-  const audits = [...state.audits].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
-  const scores = audits.map((audit) => presentAudit(audit, lang).executionScore);
-  const avg = scores.length ? Math.round(scores.reduce((sum, value) => sum + value, 0) / scores.length) : 0;
-  const promoters = model.fixture.people.filter((person) => person.role === "promoter");
-  const reasonCounts = new Map();
-  for (const row of stockouts) reasonCounts.set(row.reason, (reasonCounts.get(row.reason) || 0) + 1);
-  const maxReason = Math.max(1, ...reasonCounts.values());
-  const ranking = [...model.agenda].sort((a, b) => b.score - a.score);
-  return `
-    <main class="page" data-testid="dashboard">
-      <header class="page-head">
-        <div>
-          <p class="kicker">${esc(model.user.name)} · ${esc(t(lang, "week_of", { start: formatDay(range.start, lang), end: formatDay(range.end, lang) }))}</p>
-          <h2>${esc(t(lang, "dash_title"))}</h2>
-          <p class="quiet">${esc(t(lang, "dash_lead"))}</p>
-        </div>
-      </header>
-      <section class="kpis">
-        ${kpi(t(lang, "kpi_coverage"), percent(weekStops.length ? weekDone / weekStops.length : 0), t(lang, "kpi_coverage_hint"))}
-        ${kpi(t(lang, "kpi_today"), `${todayDone}/${todayStops.length}`, t(lang, "kpi_today_hint"))}
-        ${kpi(t(lang, "kpi_stock"), String(stockouts.length), t(lang, "kpi_stock_hint"))}
-        ${kpi(t(lang, "kpi_exec"), String(avg), t(lang, "kpi_exec_hint"))}
-      </section>
-      <section class="split-cards">
-        <article class="card">
-          <h3>${esc(t(lang, "by_promoter"))}</h3>
-          ${promoters.map((person) => {
-            const planned = weekStops.filter((stop) => stop.promoterId === person.id);
-            const done = planned.filter((stop) => doneIds.has(stop.id)).length;
-            const ratio = planned.length ? done / planned.length : 0;
-            return `
-              <div class="bar-row">
-                <span>${esc(person.name)}</span>
-                <span class="bar"><i style="width:${Math.round(ratio * 100)}%"></i></span>
-                <b>${percent(ratio)}</b>
-              </div>
-            `;
-          }).join("")}
-        </article>
-        <article class="card">
-          <h3>${esc(t(lang, "by_reason"))}</h3>
-          ${[...reasonCounts.entries()].sort((a, b) => b[1] - a[1]).map(([reason, count]) => `
-            <div class="bar-row">
-              <span>${esc(t(lang, `reason_${reason}`))}</span>
-              <span class="bar"><i style="width:${Math.round((count / maxReason) * 100)}%"></i></span>
-              <b>${count}</b>
-            </div>
-          `).join("") || `<p class="quiet">${esc(t(lang, "none"))}</p>`}
-        </article>
-      </section>
-      <section class="card">
-        <h3>${esc(t(lang, "ranking"))}</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>${esc(t(lang, "col_store"))}</th>
-                <th>${esc(t(lang, "col_who"))}</th>
-                <th>${esc(t(lang, "col_score"))}</th>
-                <th>${esc(t(lang, "col_exec"))}</th>
-                <th>${esc(t(lang, "col_so"))}</th>
-                <th>${esc(t(lang, "col_abc"))}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${ranking.map((stop) => {
-                const store = model.storesById[stop.storeId];
-                const promoter = model.peopleById[stop.promoterId];
-                const previous = [...state.audits].reverse().find((audit) => audit.storeId === stop.storeId);
-                const execution = previous ? presentAudit(previous, lang).executionScore : "—";
-                return `
-                  <tr>
-                    <td><a href="#/visit/${esc(stop.id)}">${esc(store.name)}</a><small>${esc(store.city)}</small></td>
-                    <td>${esc(promoter.name.split(" ")[0])}</td>
-                    <td><b class="tone-text-${scoreTone(stop.score)}">${stop.score.toFixed(1)}</b></td>
-                    <td>${execution}</td>
-                    <td>${stop.stockoutEvents14d}</td>
-                    <td>${esc(store.abc)}${store.keyAccount ? ` · ${esc(t(lang, "key_yes"))}` : ""}</td>
-                  </tr>
-                `;
-              }).join("")}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      <section>
-        <h3>${esc(t(lang, "reports"))}</h3>
-        <div class="reports">
-          ${audits.map((record) => {
-            const audit = presentAudit(record, lang);
-            const store = model.storesById[record.storeId];
-            return `
-              <article class="card report">
-                <div class="exec small"><strong>${audit.executionScore}</strong><span>${esc(t(lang, "execution"))}</span></div>
-                <div>
-                  <b>${esc(store?.name || record.storeId)}</b>
-                  <p>${esc(audit.summary || "")}</p>
-                </div>
-              </article>
-            `;
-          }).join("")}
-        </div>
-      </section>
-    </main>
-  `;
+/** The demo clock is stopped on one day; the time of day is the real one, written without a zone like the seeds. */
+export function demoNow(today) {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${today}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}Z`;
 }
 
-function kpi(label, value, hint) {
-  return `
-    <article class="kpi">
-      <span>${esc(label)}</span>
-      <strong>${esc(value)}</strong>
-      <small>${esc(hint)}</small>
-    </article>
-  `;
-}
-
-export function demoPosition(store) {
+export function demoPosition(store, today) {
   const lat = store.lat + 0.00012;
   const lng = store.lng + 0.00008;
   return {
     lat,
     lng,
-    at: new Date().toISOString(),
+    accuracyM: 12,
+    at: demoNow(today),
     distanceM: Math.round(distanceMeters(store.lat, store.lng, lat, lng)),
     source: "demo",
   };

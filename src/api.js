@@ -36,6 +36,23 @@ export async function requestAudit(payload, token) {
   }
 }
 
+/** Voice-note transcript. Static hosts have no function: the answer is "offline", never an invented text. */
+export async function requestTranscript(audioDataUrl, token) {
+  try {
+    const response = await fetch("/api/ai-transcribe", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+      body: JSON.stringify({ audioDataUrl }),
+    });
+    const data = await response.json().catch(() => null);
+    if (!data || typeof data !== "object") return { notice: "offline" };
+    if (!response.ok) return { notice: data.error || "failed" };
+    return { transcript: data.transcript ?? null, notice: data.notice || null };
+  } catch {
+    return { notice: "offline" };
+  }
+}
+
 export function deviceAudit(payload) {
   return { audit: buildMockAudit(payload), offline: true, quota: null };
 }

@@ -1,9 +1,10 @@
 // Delivery planner (route manager, desktop): two or more truck routes side by side.
 import {
   applyOrder, buildStops, decodeSharedRoute, defaultPeriod, DELIVERY_CONFIG, encodeSharedRoute, filterByPeriod,
-  isOldPending, itinerary, loadShare, mapsLinks, moveItem, optimizeOrder, owners, referenceDate,
+  isLocated, isOldPending, itinerary, loadShare, mapsLinks, moveItem, optimizeOrder, owners, referenceDate,
 } from "../shared/delivery.js";
-import { deliveryStores, demoOrders, TRUCKS } from "../shared/delivery-demo.js";
+import { deliveryStores, demoOrders, redeliveryPool, TRUCKS } from "../shared/delivery-demo.js";
+import { evaluateRedeliveries, isActiveRedelivery, newRedelivery, parseOrderNumbers } from "../shared/redelivery.js";
 import { esc, formatDay } from "./format.js";
 
 const L = (lang, pt, en) => (lang === "pt" ? pt : en);
@@ -36,7 +37,10 @@ export function deliveryView(state, model) {
   const d = deliveryState(state);
   const today = model.fixture.demoToday;
   const period = d.period || defaultPeriod(today);
-  const orders = demoOrders(model.fixture);
+  const redeliveries = state.redeliveries || [];
+  const pool = redeliveryPool(model.fixture);
+  const extra = redeliveries.filter((r) => isActiveRedelivery(r) && r.status === "active" && pool[r.orderId]).map((r) => ({ ...pool[r.orderId].order, redelivery: true }));
+  const orders = [...demoOrders(model.fixture), ...extra];
   const stores = deliveryStores(model.fixture);
   const inPeriod = filterByPeriod(orders, period);
   const stops = buildStops(inPeriod, stores, today);
@@ -54,7 +58,7 @@ export function deliveryView(state, model) {
     };
   });
   const unassigned = stops.filter((s) => !owner.has(s.id));
-  return { d, today, period, isDefault: !d.period, orders, inPeriod, stops, owner, plans, unassigned, stores };
+  return { d, today, period, isDefault: !d.period, redeliveries, orders, inPeriod, stops, owner, plans, unassigned, stores };
 }
 
 export function renderDelivery(state, model) {
@@ -107,10 +111,33 @@ export function renderDelivery(state, model) {
           <p class="muted tiny">${esc(L(lang, "Data: saída do pedido ou da carga; sem saída, a data do pedido", "Date: order or load departure; without one, the order date"))}${byOrderDate ? ` · ${byOrderDate} ${esc(L(lang, "pela data do pedido", "by order date"))}` : ""}.</p>
         </div>
       </div>
+      ${redeliveryBox(state, v)}
       ${v.stops.length ? "" : `<p class="card muted">${esc(L(lang, "Nenhum pedido em aberto neste período.", "No open orders in this period."))}</p>`}
       <div class="plans" style="grid-template-columns: repeat(${v.plans.length}, minmax(400px, 1fr))">
         ${v.plans.map((p) => planColumn(state, v, p)).join("")}
       </div>
+    </section>`;
+}
+
+const REDELIVERY_STATUS = {
+  pending: ["aguardando a carga da noite", "waiting for the nightly load"],
+  active: ["na lista", "on the list"],
+  not_found: ["número não encontrado no ERP", "number not found in the ERP"],
+  closed: ["encerrada", "closed"],
+};
+
+/** Re-delivery: an order that came back goes out again. The manager types the number; the nightly job brings it. */
+function redeliveryBox(state, v) {
+  const lang = state.lang;
+  const rows = v.redeliveries.filter((r) => !r.removedAt);
+  return `
+    <section class="card redelivery-box" data-testid="redelivery">
+      <h3>${esc(L(lang, "Reentregas", "Re-deliveries"))}</h3>
+      <p class="muted small">${esc(L(lang, "Pedido que saiu, não foi entregue, voltou e vai sair de novo. Ele já tem nota autorizada, por isso a regra normal de pedidos em aberto não o traz. Digite os números (separados por vírgula ou espaço). Sai da lista em 7 dias ou ao sair em uma carga nova.", "An order that left, was not delivered, came back and goes out again. It already has an authorized invoice, so the normal open-orders rule does not bring it. Type the numbers (comma or space separated). It leaves the list after 7 days or when it goes out on a new load."))}</p>
+      <textarea data-redelivery-input aria-label="${esc(L(lang, "Números dos pedidos", "Order numbers"))}" placeholder="48301, 48302"></textarea>
+      <div class="row-actions"><button type="button" class="primary-btn" data-action="dl-redelivery-add" data-testid="redelivery-add">${esc(L(lang, "Adicionar reentregas", "Add re-deliveries"))}</button></div>
+      ${state.ui.redeliveryNote ? `<p class="note warn">${esc(state.ui.redeliveryNote)}</p>` : ""}
+      ${rows.length ? `<ul class="redelivery-list">${rows.map((r) => `<li><span><b>PV-${esc(r.orderId)}</b> · <span class="muted">${esc(REDELIVERY_STATUS[r.status]?.[lang === "pt" ? 0 : 1] || r.status)}${r.endReason ? ` (${esc(r.endReason)})` : ""}</span></span><button type="button" class="text-btn" data-action="dl-redelivery-remove" data-id="${esc(r.id)}">${esc(L(lang, "remover", "remove"))}</button></li>`).join("")}</ul>` : ""}
     </section>`;
 }
 
@@ -180,7 +207,7 @@ function planColumn(state, v, p) {
               <span class="num" style="background:${p.color}">${k + 1}</span>
               <span class="who">${esc(s.name)}<small>${esc(s.city)}</small></span>
               <span class="kg">${Math.round(s.kg)}</span>
-              <span class="when">${esc(p.it.rows[k]?.arrival || "")}</span>
+              <span class="when">${p.it.rows[k]?.unlocated ? `<i class="chip chip-alert" title="${esc(L(lang, "Sem coordenadas: fica na lista, mas sem horário nem km", "No coordinates: stays on the list, with no ETA or km"))}">${esc(L(lang, "sem local", "no location"))}</i>` : esc(p.it.rows[k]?.arrival || "")}</span>
               <button type="button" data-action="dl-move" data-plan="${p.i}" data-from="${k}" data-to="${k - 1}" ${k === 0 ? "disabled" : ""} aria-label="${esc(L(lang, "Subir", "Up"))}">▲</button>
               <button type="button" data-action="dl-move" data-plan="${p.i}" data-from="${k}" data-to="${k + 1}" ${k === p.ordered.length - 1 ? "disabled" : ""} aria-label="${esc(L(lang, "Descer", "Down"))}">▼</button>
             </li>`).join("")}
@@ -189,6 +216,7 @@ function planColumn(state, v, p) {
       <div class="card">
         ${routeMap(p.ordered, p.color)}
         <p class="small"><b>${p.ordered.length}</b> ${esc(L(lang, "entregas", "stops"))} · <b>${String(p.it.townKm).replace(".", lang === "pt" ? "," : ".")} km</b> ${esc(L(lang, "do 1º ao último cliente", "first to last customer"))} · ~${minutesText(p.it.townMin)} · ${esc(L(lang, "termina", "ends"))} ~${p.it.end}</p>
+        ${p.it.unlocated ? `<p class="unlocated" data-testid="unlocated">${esc(L(lang, `${p.it.unlocated} cliente(s) sem coordenadas: entram na entrega, mas ficam fora do mapa, do km e dos horários. Cadastre o local para incluí-los.`, `${p.it.unlocated} customer(s) have no coordinates: they are delivered, but stay out of the map, km and times. Add a location to include them.`))}</p>` : ""}
         <p class="muted tiny">${esc(L(lang, `Saída ${DELIVERY_CONFIG.start} da fábrica (ida ~${p.it.firstLegKm} km, fora do mapa). Linha reta × ${DELIVERY_CONFIG.roadFactor}, ${DELIVERY_CONFIG.speedKmh} km/h, ${DELIVERY_CONFIG.minutesPerStop} min por entrega.`, `Leaves the plant at ${DELIVERY_CONFIG.start} (first leg ~${p.it.firstLegKm} km, off the map). Straight line × ${DELIVERY_CONFIG.roadFactor}, ${DELIVERY_CONFIG.speedKmh} km/h, ${DELIVERY_CONFIG.minutesPerStop} min per stop.`))}</p>
         <div class="plan-actions">
           <button type="button" class="primary-btn" data-action="dl-share" data-plan="${p.i}">${esc(L(lang, "Compartilhar rota", "Share route"))}</button>
@@ -205,7 +233,7 @@ function orderDetails(lang, v, stop) {
     const ref = referenceDate(o);
     return `
       <div class="order-block">
-        <p><b>${esc(L(lang, "Pedido", "Order"))} ${esc(o.id)}</b> · status ${esc(o.status)} · ${esc(ref.source === "departure" ? L(lang, "saída", "departure") : L(lang, "pedido", "placed"))} ${esc(formatDay(ref.date, lang))}${isOldPending(o, v.today) ? ` · <span class="tag-old">${esc(L(lang, "antigo", "old"))}</span>` : ""}</p>
+        <p><b>${esc(L(lang, "Pedido", "Order"))} ${esc(o.id)}</b>${o.redelivery ? ` <i class="chip chip-info">${esc(L(lang, "reentrega", "re-delivery"))}</i>` : ""} · status ${esc(o.status)} · ${esc(ref.source === "departure" ? L(lang, "saída", "departure") : L(lang, "pedido", "placed"))} ${esc(formatDay(ref.date, lang))}${isOldPending(o, v.today) ? ` · <span class="tag-old">${esc(L(lang, "antigo", "old"))}</span>` : ""}</p>
         <p class="muted">${esc(stop.sector)} · ${o.kg} kg · ${o.volumes} vol. · ${o.items.length} ${esc(L(lang, "itens", "items"))}</p>
         <ul>${o.items.map((it) => `<li><span>${esc(lang === "pt" ? it.name : it.nameEn)}</span><span>${it.qty} un</span><span>${it.kg} kg</span></li>`).join("")}</ul>
       </div>`;
@@ -214,7 +242,7 @@ function orderDetails(lang, v, stop) {
 
 /** Schematic SVG map (works offline): numbered stops in order, fitted to the customers. */
 export function routeMap(stops, color, width = 520, height = 260) {
-  const pts = stops.filter((s) => s.lat != null && s.lng != null);
+  const pts = stops.map((s, i) => ({ ...s, n: i + 1 })).filter(isLocated);
   if (!pts.length) return "";
   const lats = pts.map((s) => s.lat);
   const lngs = pts.map((s) => s.lng);
@@ -230,7 +258,7 @@ export function routeMap(stops, color, width = 520, height = 260) {
       <rect width="${width}" height="${height}" rx="10" fill="#eef3ec"/>
       <g stroke="#d9e3d6" stroke-width="1">${[1, 2, 3].map((k) => `<line x1="0" x2="${width}" y1="${(height / 4) * k}" y2="${(height / 4) * k}"/><line y1="0" y2="${height}" x1="${(width / 4) * k}" x2="${(width / 4) * k}"/>`).join("")}</g>
       <polyline points="${line}" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>
-      ${pts.map((s, i) => `<g><circle cx="${x(s.lng).toFixed(1)}" cy="${y(s.lat).toFixed(1)}" r="10" fill="${color}" stroke="#fff" stroke-width="2"/><text x="${x(s.lng).toFixed(1)}" y="${(y(s.lat) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${i + 1}</text></g>`).join("")}
+      ${pts.map((s) => `<g><circle cx="${x(s.lng).toFixed(1)}" cy="${y(s.lat).toFixed(1)}" r="10" fill="${color}" stroke="#fff" stroke-width="2"/><text x="${x(s.lng).toFixed(1)}" y="${(y(s.lat) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${s.n}</text></g>`).join("")}
     </svg>`;
 }
 
@@ -274,7 +302,7 @@ export function renderSharedRoute(lang, code) {
         <thead><tr><th>#</th><th>${esc(L(lang, "Cliente", "Customer"))}</th><th>kg</th><th>vol.</th><th>${esc(L(lang, "chega", "ETA"))}</th><th class="no-print"></th></tr></thead>
         <tbody>${route.stops.map((s) => `
           <tr><td>${s.n}</td><td>${esc(s.name)}<small>${esc([s.address, s.city].filter(Boolean).join(" · "))}</small></td><td>${s.kg}</td><td>${s.volumes || "—"}</td><td>${esc(s.arrival || "—")}</td>
-          <td class="no-print"><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noreferrer">${esc(L(lang, "ir", "go"))}</a></td></tr>`).join("")}
+          <td class="no-print">${isLocated(s) ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}" target="_blank" rel="noreferrer">${esc(L(lang, "ir", "go"))}</a>` : `<small>${esc(L(lang, "sem local", "no location"))}</small>`}</td></tr>`).join("")}
         </tbody>
       </table>
       <p class="muted tiny">${esc(L(lang, "Km e horários estimados. Link só de leitura. Dados fictícios (Vale Verde Dairy).", "Estimated km and times. Read-only link. Fictional data (Vale Verde Dairy)."))}</p>
@@ -302,7 +330,37 @@ export function handleDeliveryClick(el, state, model) {
   if (action === "dl-optimize") plan.order = optimizeOrder(v.plans[i].ordered).map((s) => s.id);
   if (action === "dl-move") plan.order = moveItem(v.plans[i].ordered.map((s) => s.id), Number(el.dataset.from), Number(el.dataset.to));
   if (action === "dl-period-reset") d.period = null;
+  if (action === "dl-redelivery-add") addRedeliveries(el, state, model);
+  if (action === "dl-redelivery-remove") {
+    const row = (state.redeliveries || []).find((r) => r.id === el.dataset.id);
+    if (row) row.removedAt = new Date().toISOString();
+  }
   return true;
+}
+
+function addRedeliveries(el, state, model) {
+  const lang = state.lang;
+  const input = el.closest(".redelivery-box")?.querySelector("textarea");
+  const { numbers, invalid, tooMany } = parseOrderNumbers(input?.value);
+  state.ui.redeliveryNote = "";
+  if (tooMany) {
+    state.ui.redeliveryNote = L(lang, "No máximo 50 pedidos por vez.", "At most 50 orders at a time.");
+    return;
+  }
+  if (invalid.length) state.ui.redeliveryNote = L(lang, `Não entendi: ${invalid.join(", ")}.`, `Could not read: ${invalid.join(", ")}.`);
+  const now = new Date();
+  state.redeliveries ||= [];
+  for (const number of numbers) {
+    if (state.redeliveries.some((r) => r.orderId === number && isActiveRedelivery(r))) continue;
+    state.redeliveries.push(newRedelivery(number, now.toISOString(), model.user?.id ?? null));
+  }
+  // What the nightly job does, run once now on the demo ERP: check each number and take the first load snapshot.
+  const pool = redeliveryPool(model.fixture);
+  const active = state.redeliveries.filter(isActiveRedelivery);
+  const seen = Object.fromEntries(active.filter((r) => pool[r.orderId]).map((r) => [r.orderId, pool[r.orderId].erp]));
+  const { changes } = evaluateRedeliveries(active, seen, model.fixture.demoToday, now);
+  for (const change of changes) Object.assign(state.redeliveries.find((r) => r.id === change.id), change);
+  if (input) input.value = "";
 }
 
 export function handleDeliveryChange(target, state, model) {

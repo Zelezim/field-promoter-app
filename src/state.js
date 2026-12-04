@@ -3,7 +3,7 @@ import { loadDemo } from "../shared/demo.js";
 const DB_NAME = "rota-clara";
 const DB_VERSION = 1;
 const STATE_KEY = "state";
-export const DEMO_VERSION = 1;
+export const DEMO_VERSION = 2;
 
 function openDb() {
   return new Promise((resolve, reject) => {
@@ -58,11 +58,16 @@ function fresh() {
   return {
     version: DEMO_VERSION,
     lang: "pt",
+    theme: null,
     userId: null,
     visits: demo.visits,
     audits: demo.audits,
     drafts: {},
     deviceQuotaUsed: 0,
+    adhoc: [],
+    notes: [],
+    priceReports: [],
+    redeliveries: [],
   };
 }
 
@@ -86,6 +91,10 @@ export async function boot() {
   state.audits ||= [];
   state.visits ||= fresh().visits;
   state.deviceQuotaUsed ||= 0;
+  state.adhoc ||= [];
+  state.notes ||= [];
+  state.priceReports ||= [];
+  state.redeliveries ||= [];
 
   const lang = params.get("lang");
   if (lang === "en" || lang === "pt") state.lang = lang;
@@ -103,6 +112,22 @@ export async function boot() {
     online: navigator.onLine,
     installPrompt: null,
     wide: window.matchMedia("(min-width: 980px)").matches,
+    tab: "summary",
+    team: "",
+    period: { kind: "week", from: null, to: null },
+    day: null,
+    mapStopId: null,
+    batch: [],
+    showAll: false,
+    recording: null,
+    adhocOpen: false,
+    adhocTerm: "",
+    adhocPick: null,
+    adhocShift: "morning",
+    adhocPosition: "last",
+    adhocAfter: "",
+    authError: "",
+    authNotice: "",
   };
   return state;
 }

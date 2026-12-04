@@ -119,7 +119,7 @@ test("openai path requires a key and forwards the photo without logging it", asy
 test("database quota failure does not fall open", async () => {
   const env = {
     ...baseEnv,
-    SUPABASE_URL: "https://example.supabase.co",
+    SUPABASE_URL: "https://db.vale-verde.example",
     SUPABASE_SERVICE_ROLE_KEY: "service-role",
   };
   const tokenUser = "33333333-3333-4333-8333-333333333333";

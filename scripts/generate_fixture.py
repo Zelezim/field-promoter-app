@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "etl"))
 
 from vale_verde_etl.agenda import build_agenda  # noqa: E402
-from vale_verde_etl.history import build_visits  # noqa: E402
+from vale_verde_etl.history import build_visits, offset_point  # noqa: E402
 
 DEMO_TODAY = "2026-11-19"
 WEEK_PARITY = date(2026, 11, 19).isocalendar().week % 2
@@ -29,6 +29,10 @@ PRODUCTS = [
     {"sku": "VV-LEI-1000", "name": "Leite integral UHT 1L", "nameEn": "Whole UHT milk 1L", "category": "milk", "shelfLifeDays": 180, "abc": "A", "facings": 8, "unitPriceCents": 490, "weightKg": 1.03},
     {"sku": "VV-LED-1000", "name": "Leite desnatado UHT 1L", "nameEn": "Skim UHT milk 1L", "category": "milk", "shelfLifeDays": 180, "abc": "B", "facings": 4, "unitPriceCents": 510, "weightKg": 1.03},
     {"sku": "VV-LEZ-1000", "name": "Leite zero lactose 1L", "nameEn": "Lactose-free milk 1L", "category": "milk", "shelfLifeDays": 120, "abc": "B", "facings": 3, "unitPriceCents": 670, "weightKg": 1.03},
+    # Sold by weight. The promoter counts pieces; the catalog net weight turns them into kilograms.
+    {"sku": "VV-PRP-3KG", "name": "Queijo prato peça (~3 kg)", "nameEn": "Prato cheese wheel (~3 kg)", "category": "cheese", "shelfLifeDays": 60, "abc": "B", "facings": 2, "unitPriceCents": 9600, "weightKg": 3.0, "unit": "KG", "netWeightKg": 3.0},
+    # Sold by weight with no piece weight in the catalog: the promoter types kilograms directly.
+    {"sku": "VV-RIC-KG", "name": "Ricota fresca a granel (kg)", "nameEn": "Fresh ricotta, bulk (kg)", "category": "cheese", "shelfLifeDays": 15, "abc": "C", "facings": 2, "unitPriceCents": 2400, "weightKg": 1.0, "unit": "KG", "netWeightKg": None},
 ]
 
 PEOPLE = [
@@ -38,6 +42,8 @@ PEOPLE = [
     {"id": "seller_otavio", "name": "Otávio Lima", "role": "seller", "email": "otavio.lima@vale-verde.example"},
     {"id": "seller_marina", "name": "Marina Costa", "role": "seller", "email": "marina.costa@vale-verde.example"},
     {"id": "manager_renata", "name": "Renata Pacheco", "role": "manager", "routeName": "All routes", "email": "renata.pacheco@vale-verde.example"},
+    # Same access as a manager, a more precise title in the header (profiles.job_title).
+    {"id": "manager_lucas", "name": "Lucas Moreira", "role": "manager", "jobTitle": "Route analyst", "routeName": "All routes", "email": "lucas.moreira@vale-verde.example"},
 ]
 
 STORES = [
@@ -83,6 +89,8 @@ BASE_QTY = {
     "VV-LEI-1000": 10,
     "VV-LED-1000": 5,
     "VV-LEZ-1000": 4,
+    "VV-PRP-3KG": 1,
+    "VV-RIC-KG": 3,
 }
 SCALE = {
     "store_serra_clara": 8,
@@ -178,6 +186,69 @@ def build_invoices():
     return invoices
 
 
+def today_visits(stores):
+    """Two visits already on the demo day, so the manager's day coverage has something to show."""
+    day = DEMO_TODAY
+    far_store = stores["store_atacado_porto"]
+    near_store = stores["store_estrela"]
+    far = offset_point(far_store["lat"], far_store["lng"], 640, 560)
+    far_out = offset_point(far_store["lat"], far_store["lng"], 610, 520)
+    near = offset_point(near_store["lat"], near_store["lng"], 18, -14)
+    return [
+        {
+            "id": f"vis_{day}:promo_henrique:store_atacado_porto",
+            "stopId": f"{day}:promo_henrique:store_atacado_porto",
+            "storeId": "store_atacado_porto",
+            "promoterId": "promo_henrique",
+            "date": day,
+            "status": "completed",
+            "checkinAt": f"{day}T08:05:00Z",
+            "checkoutAt": f"{day}T08:41:00Z",
+            "durationMin": 36,
+            "noGps": False,
+            "checkin": {**far, "accuracyM": 14},
+            "checkout": {**far_out, "accuracyM": 18},
+        },
+        {
+            "id": f"vis_{day}:promo_henrique:store_estrela",
+            "stopId": f"{day}:promo_henrique:store_estrela",
+            "storeId": "store_estrela",
+            "promoterId": "promo_henrique",
+            "date": day,
+            "status": "open",
+            "checkinAt": f"{day}T09:02:00Z",
+            "checkoutAt": None,
+            "durationMin": None,
+            "noGps": False,
+            "checkin": {**near, "accuracyM": 9},
+            "checkout": None,
+        },
+    ]
+
+
+# Shelf-price reports from past visits. "tag" is optional and set by hand.
+PRICE_REPORTS = [
+    {"id": "pr-01", "date": "2026-11-18", "storeId": "store_super_ribeiro", "sku": "VV-MAN-200", "promoterId": "promo_camila", "price": 17.9, "tag": "too_high", "note": "Tag shows the old price list."},
+    {"id": "pr-02", "date": "2026-11-17", "storeId": "store_hortifruti", "sku": "VV-REQ-220", "promoterId": "promo_camila", "price": 6.49, "tag": "too_low", "note": "Promotion sign still up."},
+    {"id": "pr-03", "date": "2026-11-12", "storeId": "store_estrela", "sku": "VV-PRP-3KG", "promoterId": "promo_henrique", "price": 138.0, "tag": None, "note": ""},
+    {"id": "pr-04", "date": "2026-11-11", "storeId": "store_serra_clara", "sku": "VV-MUS-150", "promoterId": "promo_camila", "price": 13.5, "tag": "too_high", "note": ""},
+    {"id": "pr-05", "date": "2026-11-05", "storeId": "store_margarida", "sku": "VV-LEI-1000", "promoterId": "promo_henrique", "price": 3.99, "tag": "too_low", "note": "Chain-wide offer, confirmed with the store."},
+]
+
+# Voice notes on stock-outs. The demo plays a generated tone; production stores a recording.
+VOICE_NOTES = [
+    {"id": "vn-01", "date": "2026-11-18", "storeId": "store_hortifruti", "promoterId": "promo_camila", "sku": "VV-BLM-200", "seconds": 9, "transcript": "The strawberry drink has been out since Monday. The driver says the next delivery is Thursday."},
+    {"id": "vn-02", "date": "2026-11-17", "storeId": "store_vila_aurora", "promoterId": "promo_camila", "sku": "VV-REQ-220", "seconds": 6, "transcript": "Manager did not place the order this week, will call the seller."},
+    {"id": "vn-03", "date": "2026-11-16", "storeId": "store_serra_clara", "promoterId": "promo_camila", "sku": "VV-LEZ-1000", "seconds": 11, "transcript": None},
+]
+
+# Nightly runs of the ETL, for the freshness banner.
+ETL_RUNS = [
+    {"startedAt": "2026-11-18T04:30:00Z", "finishedAt": "2026-11-18T04:41:00Z", "status": "ok", "shipmentLines": 412, "message": ""},
+    {"startedAt": "2026-11-19T04:30:00Z", "finishedAt": "2026-11-19T04:42:00Z", "status": "ok", "shipmentLines": 436, "message": ""},
+]
+
+
 def build_fixture():
     fixture = {
         "brand": "Vale Verde Dairy",
@@ -213,6 +284,16 @@ def build_fixture():
         },
     }
     fixture["visits"] = build_visits(fixture)
+    stores = {store["id"]: store for store in fixture["stores"]}
+    owner = {}
+    for route_row in fixture["routes"]:
+        owner.setdefault(route_row["storeId"], route_row["promoterId"])
+    for event in fixture["stockouts"]:
+        event["promoterId"] = owner[event["storeId"]]
+    fixture["visits"] += today_visits(stores)
+    fixture["priceReports"] = PRICE_REPORTS
+    fixture["voiceNotes"] = VOICE_NOTES
+    fixture["etlRuns"] = ETL_RUNS
     return fixture
 
 

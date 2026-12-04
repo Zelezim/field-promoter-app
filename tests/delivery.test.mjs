@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   applyOrder, buildStops, decodeSharedRoute, defaultPeriod, encodeSharedRoute, filterByPeriod,
-  isOldPending, itinerary, loadShare, mapsLinks, moveItem, optimizeOrder, owners, referenceDate, roadKm,
+  isLocated, isOldPending, itinerary, loadShare, mapsLinks, moveItem, optimizeOrder, owners, referenceDate, roadKm,
 } from "../shared/delivery.js";
-import { TRUCKS, deliveryStores, demoOrders } from "../shared/delivery-demo.js";
+import { TRUCKS, deliveryStores, demoOrders, redeliveryPool } from "../shared/delivery-demo.js";
 import { fixture } from "../shared/demo.js";
 
 const today = "2026-11-19";
@@ -41,7 +41,10 @@ test("demo orders become one stop per store with kg summed", () => {
   const total = orders.reduce((sum, o) => sum + o.kg, 0);
   assert.equal(Math.round(stops.reduce((sum, s) => sum + s.kg, 0)), Math.round(total));
   assert.ok(stops.some((s) => s.old), "at least one old pending customer");
-  for (const s of stops) assert.ok(Number.isFinite(s.lat) && s.sector);
+  for (const s of stops) assert.ok(s.sector);
+  const unlocated = stops.filter((s) => !isLocated(s));
+  assert.deepEqual(unlocated.map((s) => s.id), ["store_km12"], "one customer was never geocoded");
+  assert.ok(stops.filter(isLocated).every((s) => Number.isFinite(s.lat)));
 });
 
 test("optimized order is never longer than the given order", () => {
@@ -107,4 +110,37 @@ test("shared route link round-trips without prices and rejects junk", () => {
   assert.equal("price" in back.stops[0], false);
   assert.equal(decodeSharedRoute("not-a-route"), null);
   assert.equal(decodeSharedRoute(encodeSharedRoute({ ...route, color: "red;x" })).color, "#2c5aa0");
+});
+
+test("a customer without coordinates is delivered but stays off the km chain and the clock", () => {
+  const a = { id: "a", lat: -21.2, lng: -44.9, kg: 10 };
+  const lost = { id: "lost", lat: null, lng: null, kg: 5 };
+  const b = { id: "b", lat: -21.21, lng: -44.91, kg: 10 };
+  const withLost = itinerary([a, lost, b]);
+  const without = itinerary([a, b]);
+  assert.equal(withLost.unlocated, 1);
+  assert.deepEqual(withLost.rows.map((r) => [r.n, Boolean(r.unlocated)]), [[1, false], [2, true], [3, false]]);
+  assert.equal(withLost.rows[1].arrival, "");
+  assert.equal(withLost.rows[2].arrival, without.rows[1].arrival, "the next stop is measured from the last located one");
+  assert.equal(withLost.townKm, without.townKm);
+  assert.equal(itinerary([lost]).end, "08:00");
+  assert.equal(mapsLinks([a, lost, b]).length, 1);
+  assert.equal(optimizeOrder([a, lost, b]).length, 2);
+});
+
+test("shared route keeps a customer without coordinates and never invents a point", () => {
+  const route = { date: today, truck: "T", start: "08:00", color: "#a33b2b", stops: [{ name: "A", lat: -21.2, lng: -44.9, kg: 1 }, { name: "Sem local", lat: null, lng: null, kg: 2 }] };
+  const back = decodeSharedRoute(encodeSharedRoute(route));
+  assert.equal(back.stops.length, 2);
+  assert.equal(back.stops[1].lat, null);
+  assert.equal(back.stops[1].lng, null);
+});
+
+test("re-delivery pool: orders that already have an invoice and came back", () => {
+  const pool = redeliveryPool(fixture);
+  assert.deepEqual(Object.keys(pool).sort(), ["48301", "48302"]);
+  for (const row of Object.values(pool)) {
+    assert.match(row.order.id, /^PV-\d+$/);
+    assert.ok(row.order.kg > 0 && row.erp.loadId > 0);
+  }
 });

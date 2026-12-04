@@ -63,6 +63,37 @@ export function demoOrders(data = fixture) {
   });
 }
 
+/** Customers whose address was never geocoded: they get delivered but cannot be placed on the map. */
+const UNLOCATED = new Set(["store_km12"]);
+
 export function deliveryStores(data = fixture) {
-  return Object.fromEntries(data.stores.map((s) => [s.id, { ...s, sector: SECTORS[s.city] || s.city }]));
+  return Object.fromEntries(data.stores.map((s) => [
+    s.id,
+    { ...s, sector: SECTORS[s.city] || s.city, ...(UNLOCATED.has(s.id) ? { lat: null, lng: null } : {}) },
+  ]));
+}
+
+/**
+ * Demo ERP for re-deliveries: orders that already have an invoice and came back. `erp` is what the nightly job
+ * reads for the end rule (current load and when it left); `order` is the open-order record it adds to the planner.
+ */
+export function redeliveryPool(data = fixture) {
+  const products = Object.fromEntries(data.products.map((p) => [p.sku, p]));
+  const make = (id, storeId, lines, erp) => {
+    const items = lines.map(([sku, qty]) => ({
+      sku, name: products[sku].name, nameEn: products[sku].nameEn, qty, kg: Math.round(qty * products[sku].weightKg * 10) / 10,
+    }));
+    return {
+      erp,
+      order: {
+        id: `PV-${id}`, storeId, orderDate: addDays(data.demoToday, -3), departureDate: addDays(data.demoToday, 0), status: "01",
+        kg: Math.round(items.reduce((s, it) => s + it.kg, 0)),
+        volumes: Math.ceil(items.reduce((s, it) => s + it.qty, 0) / 12), items,
+      },
+    };
+  };
+  return {
+    48301: make("48301", "store_serra_clara", [["VV-LEI-1000", 96], ["VV-REQ-220", 36]], { loadId: 7120, loadDeparted: addDays(data.demoToday, -2) }),
+    48302: make("48302", "store_hortifruti", [["VV-FRE-500", 40]], { loadId: 7121, loadDeparted: addDays(data.demoToday, -2) }),
+  };
 }

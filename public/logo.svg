@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Rota Clara">
+  <title>Rota Clara</title>
+  <rect width="64" height="64" rx="15" fill="#12382A"/>
+  <path d="M14 46c10 0 8-14 18-14s8 14 18 14" fill="none" stroke="#F4E7C8" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="1 6.5"/>
+  <path d="M32 11c7 8 11 12 11 18a11 11 0 1 1-22 0c0-6 4-10 11-18z" fill="#E2B33C"/>
+  <circle cx="32" cy="29" r="4.2" fill="#12382A"/>
+</svg>

@@ -135,6 +135,32 @@
       "facings": 3,
       "unitPriceCents": 670,
       "weightKg": 1.03
+    },
+    {
+      "sku": "VV-PRP-3KG",
+      "name": "Queijo prato peça (~3 kg)",
+      "nameEn": "Prato cheese wheel (~3 kg)",
+      "category": "cheese",
+      "shelfLifeDays": 60,
+      "abc": "B",
+      "facings": 2,
+      "unitPriceCents": 9600,
+      "weightKg": 3.0,
+      "unit": "KG",
+      "netWeightKg": 3.0
+    },
+    {
+      "sku": "VV-RIC-KG",
+      "name": "Ricota fresca a granel (kg)",
+      "nameEn": "Fresh ricotta, bulk (kg)",
+      "category": "cheese",
+      "shelfLifeDays": 15,
+      "abc": "C",
+      "facings": 2,
+      "unitPriceCents": 2400,
+      "weightKg": 1.0,
+      "unit": "KG",
+      "netWeightKg": null
     }
   ],
   "people": [
@@ -177,6 +203,14 @@
       "role": "manager",
       "routeName": "All routes",
       "email": "renata.pacheco@vale-verde.example"
+    },
+    {
+      "id": "manager_lucas",
+      "name": "Lucas Moreira",
+      "role": "manager",
+      "jobTitle": "Route analyst",
+      "routeName": "All routes",
+      "email": "lucas.moreira@vale-verde.example"
     }
   ],
   "stores": [
@@ -603,6 +637,18 @@
           "qty": 32,
           "unitPriceCents": 670,
           "revenueCents": 21440
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 8,
+          "unitPriceCents": 9600,
+          "revenueCents": 76800
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 24,
+          "unitPriceCents": 2400,
+          "revenueCents": 57600
         }
       ]
     },
@@ -683,6 +729,18 @@
           "qty": 28,
           "unitPriceCents": 670,
           "revenueCents": 18760
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 7,
+          "unitPriceCents": 9600,
+          "revenueCents": 67200
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 21,
+          "unitPriceCents": 2400,
+          "revenueCents": 50400
         }
       ]
     },
@@ -763,6 +821,18 @@
           "qty": 44,
           "unitPriceCents": 670,
           "revenueCents": 29480
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 11,
+          "unitPriceCents": 9600,
+          "revenueCents": 105600
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 33,
+          "unitPriceCents": 2400,
+          "revenueCents": 79200
         }
       ]
     },
@@ -843,6 +913,18 @@
           "qty": 16,
           "unitPriceCents": 670,
           "revenueCents": 10720
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 4,
+          "unitPriceCents": 9600,
+          "revenueCents": 38400
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 12,
+          "unitPriceCents": 2400,
+          "revenueCents": 28800
         }
       ]
     },
@@ -1257,6 +1339,18 @@
           "qty": 32,
           "unitPriceCents": 670,
           "revenueCents": 21440
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 8,
+          "unitPriceCents": 9600,
+          "revenueCents": 76800
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 24,
+          "unitPriceCents": 2400,
+          "revenueCents": 57600
         }
       ]
     },
@@ -1337,6 +1431,18 @@
           "qty": 28,
           "unitPriceCents": 670,
           "revenueCents": 18760
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 7,
+          "unitPriceCents": 9600,
+          "revenueCents": 67200
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 21,
+          "unitPriceCents": 2400,
+          "revenueCents": 50400
         }
       ]
     },
@@ -1417,6 +1523,18 @@
           "qty": 44,
           "unitPriceCents": 670,
           "revenueCents": 29480
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 11,
+          "unitPriceCents": 9600,
+          "revenueCents": 105600
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 33,
+          "unitPriceCents": 2400,
+          "revenueCents": 79200
         }
       ]
     },
@@ -1497,6 +1615,18 @@
           "qty": 16,
           "unitPriceCents": 670,
           "revenueCents": 10720
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 4,
+          "unitPriceCents": 9600,
+          "revenueCents": 38400
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 12,
+          "unitPriceCents": 2400,
+          "revenueCents": 28800
         }
       ]
     },
@@ -1919,6 +2049,18 @@
           "qty": 32,
           "unitPriceCents": 670,
           "revenueCents": 21440
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 8,
+          "unitPriceCents": 9600,
+          "revenueCents": 76800
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 24,
+          "unitPriceCents": 2400,
+          "revenueCents": 57600
         }
       ]
     },
@@ -1999,6 +2141,18 @@
           "qty": 28,
           "unitPriceCents": 670,
           "revenueCents": 18760
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 7,
+          "unitPriceCents": 9600,
+          "revenueCents": 67200
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 21,
+          "unitPriceCents": 2400,
+          "revenueCents": 50400
         }
       ]
     },
@@ -2079,6 +2233,18 @@
           "qty": 44,
           "unitPriceCents": 670,
           "revenueCents": 29480
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 11,
+          "unitPriceCents": 9600,
+          "revenueCents": 105600
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 33,
+          "unitPriceCents": 2400,
+          "revenueCents": 79200
         }
       ]
     },
@@ -2159,6 +2325,18 @@
           "qty": 16,
           "unitPriceCents": 670,
           "revenueCents": 10720
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 4,
+          "unitPriceCents": 9600,
+          "revenueCents": 38400
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 12,
+          "unitPriceCents": 2400,
+          "revenueCents": 28800
         }
       ]
     },
@@ -2567,6 +2745,18 @@
           "qty": 32,
           "unitPriceCents": 670,
           "revenueCents": 21440
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 8,
+          "unitPriceCents": 9600,
+          "revenueCents": 76800
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 24,
+          "unitPriceCents": 2400,
+          "revenueCents": 57600
         }
       ]
     },
@@ -2647,6 +2837,18 @@
           "qty": 28,
           "unitPriceCents": 670,
           "revenueCents": 18760
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 7,
+          "unitPriceCents": 9600,
+          "revenueCents": 67200
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 21,
+          "unitPriceCents": 2400,
+          "revenueCents": 50400
         }
       ]
     },
@@ -2727,6 +2929,18 @@
           "qty": 44,
           "unitPriceCents": 670,
           "revenueCents": 29480
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 11,
+          "unitPriceCents": 9600,
+          "revenueCents": 105600
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 33,
+          "unitPriceCents": 2400,
+          "revenueCents": 79200
         }
       ]
     },
@@ -2807,6 +3021,18 @@
           "qty": 16,
           "unitPriceCents": 670,
           "revenueCents": 10720
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 4,
+          "unitPriceCents": 9600,
+          "revenueCents": 38400
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 12,
+          "unitPriceCents": 2400,
+          "revenueCents": 28800
         }
       ]
     },
@@ -3215,6 +3441,18 @@
           "qty": 32,
           "unitPriceCents": 670,
           "revenueCents": 21440
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 8,
+          "unitPriceCents": 9600,
+          "revenueCents": 76800
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 24,
+          "unitPriceCents": 2400,
+          "revenueCents": 57600
         }
       ]
     },
@@ -3295,6 +3533,18 @@
           "qty": 28,
           "unitPriceCents": 670,
           "revenueCents": 18760
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 7,
+          "unitPriceCents": 9600,
+          "revenueCents": 67200
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 21,
+          "unitPriceCents": 2400,
+          "revenueCents": 50400
         }
       ]
     },
@@ -3375,6 +3625,18 @@
           "qty": 44,
           "unitPriceCents": 670,
           "revenueCents": 29480
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 11,
+          "unitPriceCents": 9600,
+          "revenueCents": 105600
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 33,
+          "unitPriceCents": 2400,
+          "revenueCents": 79200
         }
       ]
     },
@@ -3455,6 +3717,18 @@
           "qty": 16,
           "unitPriceCents": 670,
           "revenueCents": 10720
+        },
+        {
+          "sku": "VV-PRP-3KG",
+          "qty": 4,
+          "unitPriceCents": 9600,
+          "revenueCents": 38400
+        },
+        {
+          "sku": "VV-RIC-KG",
+          "qty": 12,
+          "unitPriceCents": 2400,
+          "revenueCents": 28800
         }
       ]
     },
@@ -3799,56 +4073,64 @@
       "date": "2026-11-16",
       "storeId": "store_serra_clara",
       "sku": "VV-LEZ-1000",
-      "reason": "supplier"
+      "reason": "supplier",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-02",
       "date": "2026-11-10",
       "storeId": "store_serra_clara",
       "sku": "VV-FRE-500",
-      "reason": "shelf"
+      "reason": "shelf",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-03",
       "date": "2026-11-17",
       "storeId": "store_hortifruti",
       "sku": "VV-BLM-200",
-      "reason": "shelf"
+      "reason": "shelf",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-04",
       "date": "2026-11-15",
       "storeId": "store_hortifruti",
       "sku": "VV-REQ-220",
-      "reason": "space"
+      "reason": "space",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-05",
       "date": "2026-11-12",
       "storeId": "store_hortifruti",
       "sku": "VV-MAN-200",
-      "reason": "price"
+      "reason": "price",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-06",
       "date": "2026-11-18",
       "storeId": "store_vila_aurora",
       "sku": "VV-REQ-220",
-      "reason": "no_order"
+      "reason": "no_order",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-07",
       "date": "2026-11-11",
       "storeId": "store_emporio_flores",
       "sku": "VV-PRA-400",
-      "reason": "expiry"
+      "reason": "expiry",
+      "promoterId": "promo_camila"
     },
     {
       "id": "so-old",
       "date": "2026-10-20",
       "storeId": "store_serra_clara",
       "sku": "VV-LEI-1000",
-      "reason": "supplier"
+      "reason": "supplier",
+      "promoterId": "promo_camila"
     }
   ],
   "missedStoresBeforeToday": [
@@ -3889,7 +4171,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T08:12:00Z",
+      "checkoutAt": "2026-10-22T08:37:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.249979,
+        "lng": -44.900258,
+        "accuracyM": 13
+      },
+      "checkout": {
+        "lat": -21.249872,
+        "lng": -44.900072,
+        "accuracyM": 17
+      }
     },
     {
       "id": "vis_2026-10-22:promo_camila:store_padaria_aurora",
@@ -3897,7 +4193,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T09:14:00Z",
+      "checkoutAt": "2026-10-22T09:29:00Z",
+      "durationMin": 15,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.256107,
+        "lng": -44.892721,
+        "accuracyM": 7
+      },
+      "checkout": {
+        "lat": -21.255696,
+        "lng": -44.892292,
+        "accuracyM": 11
+      }
     },
     {
       "id": "vis_2026-10-22:promo_camila:store_emporio_flores",
@@ -3905,7 +4215,13 @@
       "storeId": "store_emporio_flores",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T10:05:00Z",
+      "checkoutAt": "2026-10-22T10:21:00Z",
+      "durationMin": 16,
+      "noGps": true,
+      "checkin": null,
+      "checkout": null
     },
     {
       "id": "vis_2026-10-22:promo_camila:store_trevo",
@@ -3913,7 +4229,21 @@
       "storeId": "store_trevo",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T11:00:00Z",
+      "checkoutAt": "2026-10-22T11:35:00Z",
+      "durationMin": 35,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.241295,
+        "lng": -44.917442,
+        "accuracyM": 15
+      },
+      "checkout": {
+        "lat": -21.242034,
+        "lng": -44.917437,
+        "accuracyM": 19
+      }
     },
     {
       "id": "vis_2026-10-22:promo_camila:store_super_ribeiro",
@@ -3921,7 +4251,21 @@
       "storeId": "store_super_ribeiro",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T13:23:00Z",
+      "checkoutAt": "2026-10-22T13:42:00Z",
+      "durationMin": 19,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.302119,
+        "lng": -44.848347,
+        "accuracyM": 27
+      },
+      "checkout": {
+        "lat": -21.301875,
+        "lng": -44.848177,
+        "accuracyM": 31
+      }
     },
     {
       "id": "vis_2026-10-22:promo_camila:store_hortifruti",
@@ -3929,7 +4273,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T14:18:00Z",
+      "checkoutAt": "2026-10-22T14:38:00Z",
+      "durationMin": 20,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.260888,
+        "lng": -44.904784,
+        "accuracyM": 21
+      },
+      "checkout": {
+        "lat": -21.261065,
+        "lng": -44.904869,
+        "accuracyM": 25
+      }
     },
     {
       "id": "vis_2026-10-22:promo_henrique:store_atacado_porto",
@@ -3937,7 +4295,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T08:12:00Z",
+      "checkoutAt": "2026-10-22T08:47:00Z",
+      "durationMin": 35,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180385,
+        "lng": -44.800067,
+        "accuracyM": 16
+      },
+      "checkout": {
+        "lat": -21.180093,
+        "lng": -44.80023,
+        "accuracyM": 20
+      }
     },
     {
       "id": "vis_2026-10-22:promo_henrique:store_estrela",
@@ -3945,7 +4317,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T09:11:00Z",
+      "checkoutAt": "2026-10-22T09:48:00Z",
+      "durationMin": 37,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.188263,
+        "lng": -44.811308,
+        "accuracyM": 15
+      },
+      "checkout": {
+        "lat": -21.188411,
+        "lng": -44.811918,
+        "accuracyM": 19
+      }
     },
     {
       "id": "vis_2026-10-22:promo_henrique:store_margarida",
@@ -3953,7 +4339,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T13:31:00Z",
+      "checkoutAt": "2026-10-22T13:55:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.149641,
+        "lng": -44.829597,
+        "accuracyM": 28
+      },
+      "checkout": {
+        "lat": -21.150073,
+        "lng": -44.829675,
+        "accuracyM": 32
+      }
     },
     {
       "id": "vis_2026-10-22:promo_beatriz:store_km12",
@@ -3961,7 +4361,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-10-22",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-22T13:30:00Z",
+      "checkoutAt": "2026-10-22T13:46:00Z",
+      "durationMin": 16,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270032,
+        "lng": -44.979784,
+        "accuracyM": 25
+      },
+      "checkout": {
+        "lat": -21.270112,
+        "lng": -44.979948,
+        "accuracyM": 29
+      }
     },
     {
       "id": "vis_2026-10-23:promo_camila:store_mini_nova",
@@ -3969,7 +4383,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-10-23",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-23T08:10:00Z",
+      "checkoutAt": "2026-10-23T08:43:00Z",
+      "durationMin": 33,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.228369,
+        "lng": -44.951328,
+        "accuracyM": 7
+      },
+      "checkout": {
+        "lat": -21.227965,
+        "lng": -44.951306,
+        "accuracyM": 11
+      }
     },
     {
       "id": "vis_2026-10-23:promo_henrique:store_atacado_porto",
@@ -3977,7 +4405,13 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-10-23",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-23T08:15:00Z",
+      "checkoutAt": "2026-10-23T08:45:00Z",
+      "durationMin": 30,
+      "noGps": true,
+      "checkin": null,
+      "checkout": null
     },
     {
       "id": "vis_2026-10-23:promo_beatriz:store_km12",
@@ -3985,7 +4419,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-10-23",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-23T08:19:00Z",
+      "checkoutAt": "2026-10-23T08:48:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.269742,
+        "lng": -44.980797,
+        "accuracyM": 10
+      },
+      "checkout": {
+        "lat": -21.269541,
+        "lng": -44.980119,
+        "accuracyM": 14
+      }
     },
     {
       "id": "vis_2026-10-26:promo_camila:store_mini_nova",
@@ -3993,7 +4441,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-10-26",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-26T08:14:00Z",
+      "checkoutAt": "2026-10-26T08:39:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.228174,
+        "lng": -44.951839,
+        "accuracyM": 18
+      },
+      "checkout": {
+        "lat": -21.227662,
+        "lng": -44.951366,
+        "accuracyM": 22
+      }
     },
     {
       "id": "vis_2026-10-26:promo_camila:store_serra_clara",
@@ -4001,7 +4463,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-10-26",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-26T09:05:00Z",
+      "checkoutAt": "2026-10-26T09:28:00Z",
+      "durationMin": 23,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.250316,
+        "lng": -44.900488,
+        "accuracyM": 27
+      },
+      "checkout": {
+        "lat": -21.249873,
+        "lng": -44.900329,
+        "accuracyM": 31
+      }
     },
     {
       "id": "vis_2026-10-26:promo_henrique:store_atacado_porto",
@@ -4009,7 +4485,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-10-26",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-26T13:22:00Z",
+      "checkoutAt": "2026-10-26T13:49:00Z",
+      "durationMin": 27,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180576,
+        "lng": -44.800649,
+        "accuracyM": 25
+      },
+      "checkout": {
+        "lat": -21.179881,
+        "lng": -44.800523,
+        "accuracyM": 29
+      }
     },
     {
       "id": "vis_2026-10-26:promo_beatriz:store_km12",
@@ -4017,7 +4507,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-10-26",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-26T08:21:00Z",
+      "checkoutAt": "2026-10-26T08:46:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270372,
+        "lng": -44.979243,
+        "accuracyM": 14
+      },
+      "checkout": {
+        "lat": -21.270477,
+        "lng": -44.979956,
+        "accuracyM": 18
+      }
     },
     {
       "id": "vis_2026-10-27:promo_camila:store_hortifruti",
@@ -4025,7 +4529,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-10-27",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-27T08:16:00Z",
+      "checkoutAt": "2026-10-27T08:47:00Z",
+      "durationMin": 31,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.261154,
+        "lng": -44.904494,
+        "accuracyM": 23
+      },
+      "checkout": {
+        "lat": -21.261288,
+        "lng": -44.90492,
+        "accuracyM": 27
+      }
     },
     {
       "id": "vis_2026-10-27:promo_henrique:store_estrela",
@@ -4033,7 +4551,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-10-27",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-27T13:23:00Z",
+      "checkoutAt": "2026-10-27T13:53:00Z",
+      "durationMin": 30,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.188457,
+        "lng": -44.811483,
+        "accuracyM": 30
+      },
+      "checkout": {
+        "lat": -21.188391,
+        "lng": -44.81208,
+        "accuracyM": 34
+      }
     },
     {
       "id": "vis_2026-10-28:promo_camila:store_padaria_aurora",
@@ -4041,7 +4573,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-10-28",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-28T08:11:00Z",
+      "checkoutAt": "2026-10-28T08:36:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.25608,
+        "lng": -44.892344,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.255864,
+        "lng": -44.892155,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-10-28:promo_henrique:store_margarida",
@@ -4049,7 +4595,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-10-28",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-28T13:22:00Z",
+      "checkoutAt": "2026-10-28T13:55:00Z",
+      "durationMin": 33,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.150015,
+        "lng": -44.829727,
+        "accuracyM": 10
+      },
+      "checkout": {
+        "lat": -21.150133,
+        "lng": -44.829919,
+        "accuracyM": 14
+      }
     },
     {
       "id": "vis_2026-10-29:promo_camila:store_serra_clara",
@@ -4057,7 +4617,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T08:13:00Z",
+      "checkoutAt": "2026-10-29T08:34:00Z",
+      "durationMin": 21,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.250769,
+        "lng": -44.899843,
+        "accuracyM": 23
+      },
+      "checkout": {
+        "lat": -21.250323,
+        "lng": -44.900366,
+        "accuracyM": 27
+      }
     },
     {
       "id": "vis_2026-10-29:promo_camila:store_padaria_aurora",
@@ -4065,7 +4639,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T09:06:00Z",
+      "checkoutAt": "2026-10-29T09:35:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.255527,
+        "lng": -44.891288,
+        "accuracyM": 24
+      },
+      "checkout": {
+        "lat": -21.256182,
+        "lng": -44.891513,
+        "accuracyM": 28
+      }
     },
     {
       "id": "vis_2026-10-29:promo_camila:store_trevo",
@@ -4073,7 +4661,21 @@
       "storeId": "store_trevo",
       "promoterId": "promo_camila",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T10:55:00Z",
+      "checkoutAt": "2026-10-29T11:31:00Z",
+      "durationMin": 36,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.242465,
+        "lng": -44.918802,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.241774,
+        "lng": -44.918512,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-10-29:promo_camila:store_super_ribeiro",
@@ -4081,7 +4683,21 @@
       "storeId": "store_super_ribeiro",
       "promoterId": "promo_camila",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T13:31:00Z",
+      "checkoutAt": "2026-10-29T13:57:00Z",
+      "durationMin": 26,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.301455,
+        "lng": -44.847978,
+        "accuracyM": 12
+      },
+      "checkout": {
+        "lat": -21.301834,
+        "lng": -44.847698,
+        "accuracyM": 16
+      }
     },
     {
       "id": "vis_2026-10-29:promo_camila:store_hortifruti",
@@ -4089,7 +4705,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T14:15:00Z",
+      "checkoutAt": "2026-10-29T14:43:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.261323,
+        "lng": -44.905355,
+        "accuracyM": 33
+      },
+      "checkout": {
+        "lat": -21.260938,
+        "lng": -44.90529,
+        "accuracyM": 37
+      }
     },
     {
       "id": "vis_2026-10-29:promo_henrique:store_atacado_porto",
@@ -4097,7 +4727,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T08:11:00Z",
+      "checkoutAt": "2026-10-29T08:34:00Z",
+      "durationMin": 23,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.179749,
+        "lng": -44.800059,
+        "accuracyM": 11
+      },
+      "checkout": {
+        "lat": -21.179891,
+        "lng": -44.799883,
+        "accuracyM": 15
+      }
     },
     {
       "id": "vis_2026-10-29:promo_henrique:store_estrela",
@@ -4105,7 +4749,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T09:05:00Z",
+      "checkoutAt": "2026-10-29T09:26:00Z",
+      "durationMin": 21,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.187698,
+        "lng": -44.812344,
+        "accuracyM": 30
+      },
+      "checkout": {
+        "lat": -21.18774,
+        "lng": -44.811948,
+        "accuracyM": 34
+      }
     },
     {
       "id": "vis_2026-10-29:promo_henrique:store_margarida",
@@ -4113,7 +4771,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T13:25:00Z",
+      "checkoutAt": "2026-10-29T14:00:00Z",
+      "durationMin": 35,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.150027,
+        "lng": -44.835953,
+        "accuracyM": 14
+      },
+      "checkout": {
+        "lat": -21.147205,
+        "lng": -44.831944,
+        "accuracyM": 18
+      }
     },
     {
       "id": "vis_2026-10-29:promo_beatriz:store_km12",
@@ -4121,7 +4793,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-10-29",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-29T13:30:00Z",
+      "checkoutAt": "2026-10-29T13:51:00Z",
+      "durationMin": 21,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.269812,
+        "lng": -44.979906,
+        "accuracyM": 28
+      },
+      "checkout": {
+        "lat": -21.269983,
+        "lng": -44.979868,
+        "accuracyM": 32
+      }
     },
     {
       "id": "vis_2026-10-30:promo_camila:store_mini_nova",
@@ -4129,7 +4815,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-10-30",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-30T08:18:00Z",
+      "checkoutAt": "2026-10-30T08:42:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227838,
+        "lng": -44.950093,
+        "accuracyM": 34
+      },
+      "checkout": {
+        "lat": -21.228374,
+        "lng": -44.950618,
+        "accuracyM": 38
+      }
     },
     {
       "id": "vis_2026-10-30:promo_henrique:store_atacado_porto",
@@ -4137,7 +4837,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-10-30",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-30T08:20:00Z",
+      "checkoutAt": "2026-10-30T08:45:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180087,
+        "lng": -44.79927,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.180372,
+        "lng": -44.79981,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-10-30:promo_beatriz:store_km12",
@@ -4145,7 +4859,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-10-30",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-10-30T08:10:00Z",
+      "checkoutAt": "2026-10-30T08:38:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270351,
+        "lng": -44.979704,
+        "accuracyM": 22
+      },
+      "checkout": {
+        "lat": -21.270253,
+        "lng": -44.980094,
+        "accuracyM": 26
+      }
     },
     {
       "id": "vis_2026-11-02:promo_camila:store_mini_nova",
@@ -4153,7 +4881,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-11-02",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-02T08:13:00Z",
+      "checkoutAt": "2026-11-02T08:36:00Z",
+      "durationMin": 23,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227511,
+        "lng": -44.950635,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.228014,
+        "lng": -44.950617,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-11-02:promo_camila:store_serra_clara",
@@ -4161,7 +4903,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-11-02",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-02T09:12:00Z",
+      "checkoutAt": "2026-11-02T09:36:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.249275,
+        "lng": -44.903439,
+        "accuracyM": 23
+      },
+      "checkout": {
+        "lat": -21.248147,
+        "lng": -44.900722,
+        "accuracyM": 27
+      }
     },
     {
       "id": "vis_2026-11-02:promo_henrique:store_atacado_porto",
@@ -4169,7 +4925,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-02",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-02T13:31:00Z",
+      "checkoutAt": "2026-11-02T14:00:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.178689,
+        "lng": -44.803815,
+        "accuracyM": 9
+      },
+      "checkout": {
+        "lat": -21.177779,
+        "lng": -44.800527,
+        "accuracyM": 13
+      }
     },
     {
       "id": "vis_2026-11-02:promo_beatriz:store_km12",
@@ -4177,7 +4947,13 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-02",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-02T08:17:00Z",
+      "checkoutAt": "2026-11-02T08:36:00Z",
+      "durationMin": 19,
+      "noGps": true,
+      "checkin": null,
+      "checkout": null
     },
     {
       "id": "vis_2026-11-03:promo_camila:store_hortifruti",
@@ -4185,7 +4961,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-11-03",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-03T08:12:00Z",
+      "checkoutAt": "2026-11-03T08:26:00Z",
+      "durationMin": 14,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.261813,
+        "lng": -44.905281,
+        "accuracyM": 17
+      },
+      "checkout": {
+        "lat": -21.261131,
+        "lng": -44.905531,
+        "accuracyM": 21
+      }
     },
     {
       "id": "vis_2026-11-03:promo_henrique:store_estrela",
@@ -4193,7 +4983,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-11-03",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-03T13:31:00Z",
+      "checkoutAt": "2026-11-03T14:00:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.18769,
+        "lng": -44.81156,
+        "accuracyM": 18
+      },
+      "checkout": {
+        "lat": -21.188107,
+        "lng": -44.81169,
+        "accuracyM": 22
+      }
     },
     {
       "id": "vis_2026-11-04:promo_camila:store_padaria_aurora",
@@ -4201,7 +5005,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-11-04",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-04T08:20:00Z",
+      "checkoutAt": "2026-11-04T08:49:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.255484,
+        "lng": -44.891349,
+        "accuracyM": 24
+      },
+      "checkout": {
+        "lat": -21.256139,
+        "lng": -44.891509,
+        "accuracyM": 28
+      }
     },
     {
       "id": "vis_2026-11-04:promo_henrique:store_margarida",
@@ -4209,7 +5027,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-11-04",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-04T13:22:00Z",
+      "checkoutAt": "2026-11-04T13:45:00Z",
+      "durationMin": 23,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.149992,
+        "lng": -44.829774,
+        "accuracyM": 25
+      },
+      "checkout": {
+        "lat": -21.150104,
+        "lng": -44.829922,
+        "accuracyM": 29
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_serra_clara",
@@ -4217,7 +5049,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T08:18:00Z",
+      "checkoutAt": "2026-11-05T08:33:00Z",
+      "durationMin": 15,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.250215,
+        "lng": -44.900355,
+        "accuracyM": 13
+      },
+      "checkout": {
+        "lat": -21.249902,
+        "lng": -44.900232,
+        "accuracyM": 17
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_padaria_aurora",
@@ -4225,7 +5071,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T09:08:00Z",
+      "checkoutAt": "2026-11-05T09:31:00Z",
+      "durationMin": 23,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.255833,
+        "lng": -44.89134,
+        "accuracyM": 21
+      },
+      "checkout": {
+        "lat": -21.256256,
+        "lng": -44.891695,
+        "accuracyM": 25
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_emporio_flores",
@@ -4233,7 +5093,21 @@
       "storeId": "store_emporio_flores",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T10:11:00Z",
+      "checkoutAt": "2026-11-05T10:44:00Z",
+      "durationMin": 33,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.309367,
+        "lng": -44.860585,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.30952,
+        "lng": -44.859847,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_trevo",
@@ -4241,7 +5115,21 @@
       "storeId": "store_trevo",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T10:59:00Z",
+      "checkoutAt": "2026-11-05T11:15:00Z",
+      "durationMin": 16,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.242032,
+        "lng": -44.917723,
+        "accuracyM": 8
+      },
+      "checkout": {
+        "lat": -21.242141,
+        "lng": -44.917928,
+        "accuracyM": 12
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_super_ribeiro",
@@ -4249,7 +5137,21 @@
       "storeId": "store_super_ribeiro",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T13:29:00Z",
+      "checkoutAt": "2026-11-05T13:47:00Z",
+      "durationMin": 18,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.301635,
+        "lng": -44.848065,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.301851,
+        "lng": -44.847823,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-11-05:promo_camila:store_hortifruti",
@@ -4257,7 +5159,13 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T14:25:00Z",
+      "checkoutAt": "2026-11-05T14:39:00Z",
+      "durationMin": 14,
+      "noGps": true,
+      "checkin": null,
+      "checkout": null
     },
     {
       "id": "vis_2026-11-05:promo_henrique:store_atacado_porto",
@@ -4265,7 +5173,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T08:11:00Z",
+      "checkoutAt": "2026-11-05T08:33:00Z",
+      "durationMin": 22,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180033,
+        "lng": -44.799827,
+        "accuracyM": 25
+      },
+      "checkout": {
+        "lat": -21.180092,
+        "lng": -44.799962,
+        "accuracyM": 29
+      }
     },
     {
       "id": "vis_2026-11-05:promo_henrique:store_estrela",
@@ -4273,7 +5195,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T09:08:00Z",
+      "checkoutAt": "2026-11-05T09:37:00Z",
+      "durationMin": 29,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.187359,
+        "lng": -44.811863,
+        "accuracyM": 9
+      },
+      "checkout": {
+        "lat": -21.187857,
+        "lng": -44.811609,
+        "accuracyM": 13
+      }
     },
     {
       "id": "vis_2026-11-05:promo_henrique:store_margarida",
@@ -4281,7 +5217,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T13:23:00Z",
+      "checkoutAt": "2026-11-05T13:45:00Z",
+      "durationMin": 22,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.150037,
+        "lng": -44.830274,
+        "accuracyM": 12
+      },
+      "checkout": {
+        "lat": -21.149883,
+        "lng": -44.830109,
+        "accuracyM": 16
+      }
     },
     {
       "id": "vis_2026-11-05:promo_beatriz:store_km12",
@@ -4289,7 +5239,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-05",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-05T13:28:00Z",
+      "checkoutAt": "2026-11-05T13:52:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270087,
+        "lng": -44.980263,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.269905,
+        "lng": -44.980132,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-11-06:promo_camila:store_mini_nova",
@@ -4297,7 +5261,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-11-06",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-06T08:13:00Z",
+      "checkoutAt": "2026-11-06T08:41:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227509,
+        "lng": -44.951144,
+        "accuracyM": 29
+      },
+      "checkout": {
+        "lat": -21.227773,
+        "lng": -44.950781,
+        "accuracyM": 33
+      }
     },
     {
       "id": "vis_2026-11-06:promo_henrique:store_atacado_porto",
@@ -4305,7 +5283,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-06",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-06T08:19:00Z",
+      "checkoutAt": "2026-11-06T08:40:00Z",
+      "durationMin": 21,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180102,
+        "lng": -44.799539,
+        "accuracyM": 32
+      },
+      "checkout": {
+        "lat": -21.18025,
+        "lng": -44.799906,
+        "accuracyM": 36
+      }
     },
     {
       "id": "vis_2026-11-06:promo_beatriz:store_km12",
@@ -4313,7 +5305,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-06",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-06T08:18:00Z",
+      "checkoutAt": "2026-11-06T08:42:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270009,
+        "lng": -44.980296,
+        "accuracyM": 16
+      },
+      "checkout": {
+        "lat": -21.269864,
+        "lng": -44.980101,
+        "accuracyM": 20
+      }
     },
     {
       "id": "vis_2026-11-09:promo_camila:store_mini_nova",
@@ -4321,7 +5327,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-11-09",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-09T08:12:00Z",
+      "checkoutAt": "2026-11-09T08:48:00Z",
+      "durationMin": 36,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227363,
+        "lng": -44.95137,
+        "accuracyM": 32
+      },
+      "checkout": {
+        "lat": -21.227619,
+        "lng": -44.950775,
+        "accuracyM": 36
+      }
     },
     {
       "id": "vis_2026-11-09:promo_camila:store_serra_clara",
@@ -4329,7 +5349,13 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-11-09",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-09T09:13:00Z",
+      "checkoutAt": "2026-11-09T09:33:00Z",
+      "durationMin": 20,
+      "noGps": true,
+      "checkin": null,
+      "checkout": null
     },
     {
       "id": "vis_2026-11-09:promo_henrique:store_atacado_porto",
@@ -4337,7 +5363,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-09",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-09T13:20:00Z",
+      "checkoutAt": "2026-11-09T13:47:00Z",
+      "durationMin": 27,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.179858,
+        "lng": -44.799233,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.180315,
+        "lng": -44.799675,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-11-09:promo_beatriz:store_km12",
@@ -4345,7 +5385,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-09",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-09T08:17:00Z",
+      "checkoutAt": "2026-11-09T08:44:00Z",
+      "durationMin": 27,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.269353,
+        "lng": -44.979626,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.269966,
+        "lng": -44.979528,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-11-10:promo_camila:store_hortifruti",
@@ -4353,7 +5407,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-11-10",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-10T08:15:00Z",
+      "checkoutAt": "2026-11-10T08:47:00Z",
+      "durationMin": 32,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.2603,
+        "lng": -44.905013,
+        "accuracyM": 19
+      },
+      "checkout": {
+        "lat": -21.260767,
+        "lng": -44.904625,
+        "accuracyM": 23
+      }
     },
     {
       "id": "vis_2026-11-10:promo_henrique:store_estrela",
@@ -4361,7 +5429,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-11-10",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-10T13:26:00Z",
+      "checkoutAt": "2026-11-10T14:03:00Z",
+      "durationMin": 37,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.187891,
+        "lng": -44.811197,
+        "accuracyM": 10
+      },
+      "checkout": {
+        "lat": -21.188343,
+        "lng": -44.811681,
+        "accuracyM": 14
+      }
     },
     {
       "id": "vis_2026-11-11:promo_camila:store_padaria_aurora",
@@ -4369,7 +5451,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-11-11",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-11T08:18:00Z",
+      "checkoutAt": "2026-11-11T08:54:00Z",
+      "durationMin": 36,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.25902,
+        "lng": -44.89119,
+        "accuracyM": 12
+      },
+      "checkout": {
+        "lat": -21.25736,
+        "lng": -44.893374,
+        "accuracyM": 16
+      }
     },
     {
       "id": "vis_2026-11-11:promo_henrique:store_margarida",
@@ -4377,7 +5473,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-11-11",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-11T13:26:00Z",
+      "checkoutAt": "2026-11-11T13:51:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.155451,
+        "lng": -44.828748,
+        "accuracyM": 32
+      },
+      "checkout": {
+        "lat": -21.152357,
+        "lng": -44.832545,
+        "accuracyM": 36
+      }
     },
     {
       "id": "vis_2026-11-12:promo_camila:store_serra_clara",
@@ -4385,7 +5495,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T08:11:00Z",
+      "checkoutAt": "2026-11-12T08:37:00Z",
+      "durationMin": 26,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.249987,
+        "lng": -44.900148,
+        "accuracyM": 11
+      },
+      "checkout": {
+        "lat": -21.249926,
+        "lng": -44.900041,
+        "accuracyM": 15
+      }
     },
     {
       "id": "vis_2026-11-12:promo_camila:store_padaria_aurora",
@@ -4393,7 +5517,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T09:05:00Z",
+      "checkoutAt": "2026-11-12T09:19:00Z",
+      "durationMin": 14,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.255212,
+        "lng": -44.891757,
+        "accuracyM": 7
+      },
+      "checkout": {
+        "lat": -21.255859,
+        "lng": -44.891494,
+        "accuracyM": 11
+      }
     },
     {
       "id": "vis_2026-11-12:promo_camila:store_trevo",
@@ -4401,7 +5539,21 @@
       "storeId": "store_trevo",
       "promoterId": "promo_camila",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T11:05:00Z",
+      "checkoutAt": "2026-11-12T11:37:00Z",
+      "durationMin": 32,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.241497,
+        "lng": -44.918414,
+        "accuracyM": 17
+      },
+      "checkout": {
+        "lat": -21.241642,
+        "lng": -44.917862,
+        "accuracyM": 21
+      }
     },
     {
       "id": "vis_2026-11-12:promo_camila:store_super_ribeiro",
@@ -4409,7 +5561,21 @@
       "storeId": "store_super_ribeiro",
       "promoterId": "promo_camila",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T13:21:00Z",
+      "checkoutAt": "2026-11-12T13:53:00Z",
+      "durationMin": 32,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.302204,
+        "lng": -44.847783,
+        "accuracyM": 21
+      },
+      "checkout": {
+        "lat": -21.302168,
+        "lng": -44.84804,
+        "accuracyM": 25
+      }
     },
     {
       "id": "vis_2026-11-12:promo_camila:store_hortifruti",
@@ -4417,7 +5583,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T14:25:00Z",
+      "checkoutAt": "2026-11-12T15:02:00Z",
+      "durationMin": 37,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.26107,
+        "lng": -44.904424,
+        "accuracyM": 24
+      },
+      "checkout": {
+        "lat": -21.261294,
+        "lng": -44.904851,
+        "accuracyM": 28
+      }
     },
     {
       "id": "vis_2026-11-12:promo_henrique:store_atacado_porto",
@@ -4425,7 +5605,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T08:17:00Z",
+      "checkoutAt": "2026-11-12T08:44:00Z",
+      "durationMin": 27,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.180032,
+        "lng": -44.799131,
+        "accuracyM": 29
+      },
+      "checkout": {
+        "lat": -21.180419,
+        "lng": -44.799736,
+        "accuracyM": 33
+      }
     },
     {
       "id": "vis_2026-11-12:promo_henrique:store_estrela",
@@ -4433,7 +5627,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T09:10:00Z",
+      "checkoutAt": "2026-11-12T09:38:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.182307,
+        "lng": -44.809574,
+        "accuracyM": 8
+      },
+      "checkout": {
+        "lat": -21.187296,
+        "lng": -44.808131,
+        "accuracyM": 12
+      }
     },
     {
       "id": "vis_2026-11-12:promo_henrique:store_margarida",
@@ -4441,7 +5649,21 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T13:28:00Z",
+      "checkoutAt": "2026-11-12T13:47:00Z",
+      "durationMin": 19,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.150423,
+        "lng": -44.829624,
+        "accuracyM": 23
+      },
+      "checkout": {
+        "lat": -21.150314,
+        "lng": -44.830107,
+        "accuracyM": 27
+      }
     },
     {
       "id": "vis_2026-11-12:promo_beatriz:store_km12",
@@ -4449,7 +5671,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-12",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-12T13:28:00Z",
+      "checkoutAt": "2026-11-12T13:52:00Z",
+      "durationMin": 24,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.269701,
+        "lng": -44.980384,
+        "accuracyM": 15
+      },
+      "checkout": {
+        "lat": -21.269722,
+        "lng": -44.979963,
+        "accuracyM": 19
+      }
     },
     {
       "id": "vis_2026-11-13:promo_camila:store_mini_nova",
@@ -4457,7 +5693,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-11-13",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-13T08:12:00Z",
+      "checkoutAt": "2026-11-13T08:37:00Z",
+      "durationMin": 25,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227785,
+        "lng": -44.951496,
+        "accuracyM": 6
+      },
+      "checkout": {
+        "lat": -21.227697,
+        "lng": -44.951044,
+        "accuracyM": 10
+      }
     },
     {
       "id": "vis_2026-11-13:promo_henrique:store_atacado_porto",
@@ -4465,7 +5715,21 @@
       "storeId": "store_atacado_porto",
       "promoterId": "promo_henrique",
       "date": "2026-11-13",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-13T08:15:00Z",
+      "checkoutAt": "2026-11-13T08:43:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.179904,
+        "lng": -44.800716,
+        "accuracyM": 10
+      },
+      "checkout": {
+        "lat": -21.179632,
+        "lng": -44.80018,
+        "accuracyM": 14
+      }
     },
     {
       "id": "vis_2026-11-13:promo_beatriz:store_km12",
@@ -4473,7 +5737,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-13",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-13T08:14:00Z",
+      "checkoutAt": "2026-11-13T08:33:00Z",
+      "durationMin": 19,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.269686,
+        "lng": -44.980585,
+        "accuracyM": 10
+      },
+      "checkout": {
+        "lat": -21.269623,
+        "lng": -44.980019,
+        "accuracyM": 14
+      }
     },
     {
       "id": "vis_2026-11-16:promo_camila:store_mini_nova",
@@ -4481,7 +5759,21 @@
       "storeId": "store_mini_nova",
       "promoterId": "promo_camila",
       "date": "2026-11-16",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-16T08:16:00Z",
+      "checkoutAt": "2026-11-16T08:46:00Z",
+      "durationMin": 30,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.227917,
+        "lng": -44.950708,
+        "accuracyM": 36
+      },
+      "checkout": {
+        "lat": -21.228111,
+        "lng": -44.95086,
+        "accuracyM": 40
+      }
     },
     {
       "id": "vis_2026-11-16:promo_camila:store_serra_clara",
@@ -4489,7 +5781,21 @@
       "storeId": "store_serra_clara",
       "promoterId": "promo_camila",
       "date": "2026-11-16",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-16T09:14:00Z",
+      "checkoutAt": "2026-11-16T09:36:00Z",
+      "durationMin": 22,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.249807,
+        "lng": -44.900049,
+        "accuracyM": 8
+      },
+      "checkout": {
+        "lat": -21.249914,
+        "lng": -44.899911,
+        "accuracyM": 12
+      }
     },
     {
       "id": "vis_2026-11-16:promo_beatriz:store_km12",
@@ -4497,7 +5803,21 @@
       "storeId": "store_km12",
       "promoterId": "promo_beatriz",
       "date": "2026-11-16",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-16T08:17:00Z",
+      "checkoutAt": "2026-11-16T08:35:00Z",
+      "durationMin": 18,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.270644,
+        "lng": -44.980153,
+        "accuracyM": 13
+      },
+      "checkout": {
+        "lat": -21.270137,
+        "lng": -44.980398,
+        "accuracyM": 17
+      }
     },
     {
       "id": "vis_2026-11-17:promo_camila:store_hortifruti",
@@ -4505,7 +5825,21 @@
       "storeId": "store_hortifruti",
       "promoterId": "promo_camila",
       "date": "2026-11-17",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-17T08:11:00Z",
+      "checkoutAt": "2026-11-17T08:39:00Z",
+      "durationMin": 28,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.26187,
+        "lng": -44.905056,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.261256,
+        "lng": -44.90549,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-11-17:promo_henrique:store_estrela",
@@ -4513,7 +5847,21 @@
       "storeId": "store_estrela",
       "promoterId": "promo_henrique",
       "date": "2026-11-17",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-17T13:26:00Z",
+      "checkoutAt": "2026-11-17T13:48:00Z",
+      "durationMin": 22,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.18833,
+        "lng": -44.812796,
+        "accuracyM": 35
+      },
+      "checkout": {
+        "lat": -21.187733,
+        "lng": -44.812437,
+        "accuracyM": 39
+      }
     },
     {
       "id": "vis_2026-11-18:promo_camila:store_padaria_aurora",
@@ -4521,7 +5869,21 @@
       "storeId": "store_padaria_aurora",
       "promoterId": "promo_camila",
       "date": "2026-11-18",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-18T08:20:00Z",
+      "checkoutAt": "2026-11-18T08:56:00Z",
+      "durationMin": 36,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.251794,
+        "lng": -44.888867,
+        "accuracyM": 26
+      },
+      "checkout": {
+        "lat": -21.256111,
+        "lng": -44.888706,
+        "accuracyM": 30
+      }
     },
     {
       "id": "vis_2026-11-18:promo_henrique:store_margarida",
@@ -4529,7 +5891,158 @@
       "storeId": "store_margarida",
       "promoterId": "promo_henrique",
       "date": "2026-11-18",
-      "status": "completed"
+      "status": "completed",
+      "checkinAt": "2026-11-18T13:21:00Z",
+      "checkoutAt": "2026-11-18T13:56:00Z",
+      "durationMin": 35,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.153849,
+        "lng": -44.825421,
+        "accuracyM": 13
+      },
+      "checkout": {
+        "lat": -21.153404,
+        "lng": -44.830599,
+        "accuracyM": 17
+      }
+    },
+    {
+      "id": "vis_2026-11-19:promo_henrique:store_atacado_porto",
+      "stopId": "2026-11-19:promo_henrique:store_atacado_porto",
+      "storeId": "store_atacado_porto",
+      "promoterId": "promo_henrique",
+      "date": "2026-11-19",
+      "status": "completed",
+      "checkinAt": "2026-11-19T08:05:00Z",
+      "checkoutAt": "2026-11-19T08:41:00Z",
+      "durationMin": 36,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.174251,
+        "lng": -44.794605,
+        "accuracyM": 14
+      },
+      "checkout": {
+        "lat": -21.17452,
+        "lng": -44.79499,
+        "accuracyM": 18
+      }
+    },
+    {
+      "id": "vis_2026-11-19:promo_henrique:store_estrela",
+      "stopId": "2026-11-19:promo_henrique:store_estrela",
+      "storeId": "store_estrela",
+      "promoterId": "promo_henrique",
+      "date": "2026-11-19",
+      "status": "open",
+      "checkinAt": "2026-11-19T09:02:00Z",
+      "checkoutAt": null,
+      "durationMin": null,
+      "noGps": false,
+      "checkin": {
+        "lat": -21.187838,
+        "lng": -44.812135,
+        "accuracyM": 9
+      },
+      "checkout": null
+    }
+  ],
+  "priceReports": [
+    {
+      "id": "pr-01",
+      "date": "2026-11-18",
+      "storeId": "store_super_ribeiro",
+      "sku": "VV-MAN-200",
+      "promoterId": "promo_camila",
+      "price": 17.9,
+      "tag": "too_high",
+      "note": "Tag shows the old price list."
+    },
+    {
+      "id": "pr-02",
+      "date": "2026-11-17",
+      "storeId": "store_hortifruti",
+      "sku": "VV-REQ-220",
+      "promoterId": "promo_camila",
+      "price": 6.49,
+      "tag": "too_low",
+      "note": "Promotion sign still up."
+    },
+    {
+      "id": "pr-03",
+      "date": "2026-11-12",
+      "storeId": "store_estrela",
+      "sku": "VV-PRP-3KG",
+      "promoterId": "promo_henrique",
+      "price": 138.0,
+      "tag": null,
+      "note": ""
+    },
+    {
+      "id": "pr-04",
+      "date": "2026-11-11",
+      "storeId": "store_serra_clara",
+      "sku": "VV-MUS-150",
+      "promoterId": "promo_camila",
+      "price": 13.5,
+      "tag": "too_high",
+      "note": ""
+    },
+    {
+      "id": "pr-05",
+      "date": "2026-11-05",
+      "storeId": "store_margarida",
+      "sku": "VV-LEI-1000",
+      "promoterId": "promo_henrique",
+      "price": 3.99,
+      "tag": "too_low",
+      "note": "Chain-wide offer, confirmed with the store."
+    }
+  ],
+  "voiceNotes": [
+    {
+      "id": "vn-01",
+      "date": "2026-11-18",
+      "storeId": "store_hortifruti",
+      "promoterId": "promo_camila",
+      "sku": "VV-BLM-200",
+      "seconds": 9,
+      "transcript": "The strawberry drink has been out since Monday. The driver says the next delivery is Thursday."
+    },
+    {
+      "id": "vn-02",
+      "date": "2026-11-17",
+      "storeId": "store_vila_aurora",
+      "promoterId": "promo_camila",
+      "sku": "VV-REQ-220",
+      "seconds": 6,
+      "transcript": "Manager did not place the order this week, will call the seller."
+    },
+    {
+      "id": "vn-03",
+      "date": "2026-11-16",
+      "storeId": "store_serra_clara",
+      "promoterId": "promo_camila",
+      "sku": "VV-LEZ-1000",
+      "seconds": 11,
+      "transcript": null
+    }
+  ],
+  "etlRuns": [
+    {
+      "startedAt": "2026-11-18T04:30:00Z",
+      "finishedAt": "2026-11-18T04:41:00Z",
+      "status": "ok",
+      "shipmentLines": 412,
+      "message": ""
+    },
+    {
+      "startedAt": "2026-11-19T04:30:00Z",
+      "finishedAt": "2026-11-19T04:42:00Z",
+      "status": "ok",
+      "shipmentLines": 436,
+      "message": ""
     }
   ]
 }

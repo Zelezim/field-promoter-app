@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date
 from pathlib import Path
 
 from vale_verde_etl.agenda import build_agenda
 from vale_verde_etl.erp import connect, extract, load_fixture
+from vale_verde_etl.geo import assess_point
+from vale_verde_etl.invoiced import invoiced_skus
+from vale_verde_etl.runs import finish_run, start_run
 from vale_verde_etl.transform import recompute_store_abc, transform_row
 
 WAREHOUSE_DDL = """
@@ -57,7 +61,77 @@ create table agenda_stop (
   days_to_expiry integer,
   parts_json text not null
 );
+create table fact_visit (
+  id text primary key,
+  visit_date text not null,
+  store_id text not null,
+  promoter_id text not null,
+  status text not null,
+  checkin_at text,
+  checkout_at text,
+  duration_min integer,
+  arrival_m integer,
+  departure_m integer,
+  far integer not null default 0
+);
+create table store_invoiced_sku (
+  store_id text not null,
+  sku text not null,
+  last_sale text not null,
+  invoices integer not null,
+  primary key (store_id, sku)
+);
 """
+
+
+def _load_visits(warehouse: sqlite3.Connection, fixture: dict) -> int:
+    """Visits with times and GPS. A point far from the registered store is flagged, never hidden."""
+    stores = {store["id"]: store for store in fixture["stores"]}
+    far_count = 0
+    for visit in fixture["visits"]:
+        store = stores.get(visit["storeId"])
+        arrival = assess_point(visit.get("checkin"), store)
+        departure = assess_point(visit.get("checkout"), store) if visit.get("checkout") else None
+        far = arrival["state"] == "far" or bool(departure and departure["state"] == "far")
+        far_count += int(far)
+        warehouse.execute(
+            "insert into fact_visit values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                visit["id"],
+                visit["date"],
+                visit["storeId"],
+                visit["promoterId"],
+                visit["status"],
+                visit.get("checkinAt"),
+                visit.get("checkoutAt"),
+                visit.get("durationMin"),
+                arrival["meters"],
+                departure["meters"] if departure else None,
+                int(far),
+            ),
+        )
+    return far_count
+
+
+def _load_invoiced(warehouse: sqlite3.Connection, fixture: dict, visit_date: str) -> None:
+    """Which SKUs each store was invoiced in the last 90 days: the stock-out picker offers only these."""
+    today = date.fromisoformat(visit_date)
+    lines = [
+        {
+            "store_id": invoice["storeId"],
+            "sku": line["sku"],
+            "issued_on": invoice["date"],
+            "invoice_id": invoice["id"],
+        }
+        for invoice in fixture["invoices"]
+        for line in invoice["lines"]
+    ]
+    for store in fixture["stores"]:
+        for row in invoiced_skus(lines, store["id"], today):
+            warehouse.execute(
+                "insert into store_invoiced_sku values (?, ?, ?, ?)",
+                (store["id"], row["sku"], row["last_sale"], row["invoices"]),
+            )
 
 
 def load_json(path: str | Path) -> dict:
@@ -87,6 +161,7 @@ def run_pipeline(
     warehouse = sqlite3.connect(warehouse_path)
     try:
         warehouse.executescript(WAREHOUSE_DDL)
+        run_id = start_run(warehouse)
         for person in fixture["people"]:
             if person["role"] != "seller":
                 continue
@@ -195,6 +270,15 @@ def run_pipeline(
                     json.dumps(stop["parts"]),
                 ),
             )
+        far_visits = _load_visits(warehouse, fixture)
+        _load_invoiced(warehouse, fixture, visit_date)
+        finish_run(
+            warehouse,
+            run_id,
+            ok=True,
+            shipment_lines=len(lines),
+            message=f"{len(stops)} stops, {far_visits} visit(s) far from the registered store",
+        )
         warehouse.commit()
         return stops
     finally:

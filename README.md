@@ -26,24 +26,36 @@ The interface is Portuguese by default, with an English toggle. These frames are
 
 ![Shelf audit returned for Mercado Serra Clara](docs/screenshots/audit.png)
 
-![Route manager desk: coverage, stock-outs, ranking](docs/screenshots/dashboard.png)
+![Route manager desk: summary tab with compliance, coverage, billing](docs/screenshots/dashboard.png)
+
+![Day coverage with the check-in map: arrival, departure and the 150 m ring around the registered store](docs/screenshots/checkin-map.png)
+
+![Divergent shelf prices tab](docs/screenshots/prices.png)
+
+![Visit: kg stock typed in pieces, divergent price, stock-out picker with voice note](docs/screenshots/visit-fields.png)
 
 ![Delivery planner: two trucks side by side, comparison table and period filter](docs/screenshots/delivery.png)
 
 ![Read-only route link for the driver, with Google Maps and print to PDF](docs/screenshots/delivery-route.png)
 
-Also in `docs/screenshots/`: the login (`login.png`), the same agenda in Portuguese (`agenda-pt.png`), the visit with GPS check-in and shelf counts (`visit.png`), and a phone-width agenda (`agenda-mobile.png`).
+Also in `docs/screenshots/`: the login (`login.png`), the Portuguese agenda (`agenda-pt.png`), the visit with the audit (`visit.png`), the ad-hoc "Add client" sheet (`adhoc.png`), the dark theme (`dashboard-dark.png`), and a phone-width agenda (`agenda-mobile.png`). Every frame comes from the built demo with the fictional fixture.
 
 ## Features
 
 - Fixed weekly route (weekday, morning/afternoon, stop order, weekly or biweekly) with a priority score on every stop.
-- Nightly ETL: invoice header → items → product catalog → customer and seller, then the agenda.
-- GPS check-in. The demo can simulate arrival, because the addresses are not real.
-- Shelf count per SKU, stock-outs with a shared reason list, before/after photos.
-- AI shelf audit as JSON: execution score, defects, opportunities, SWOT, planogram, price visibility, FEFO. A preview of the email to the route manager and the seller. The demo does not send mail.
+- Nightly ETL: invoice header → items → product catalog → customer and seller, then the agenda. Every run is logged, and the manager desk shows how fresh the data is (ok, stale after 26 h, failed).
+- Check-in **and check-out** with time and GPS. One open visit per promoter. Saving stock, a stock-out or a photo before tapping "I'm at the store" records the arrival automatically (flagged as automatic). Times and averages are management data: promoters never see them.
+- **Check-in map** for the manager (`#/dashboard` → Day coverage → pin): arrival, departure and the registered store, drawn to scale with a 150 m ring. A point is "far" only beyond 150 m plus the accuracy the phone reported (that slack is capped at 100 m). The map is a schematic SVG, so it works offline; swap it for a tile map in production.
+- **Ad-hoc visits**: "Add client" lets a promoter add a store from their own portfolio to today's agenda (first, after another store, or last). The nightly job never cancels it.
+- Shelf count per SKU. By-weight products are typed in pieces and stored in **kg** (factor = catalog net weight per piece; with no factor the promoter types kg).
+- **Stock-outs** registered in a batch, each with its reason and an optional voice note. The picker offers only the SKUs invoiced to that store in the last 90 days, with "Show all products" for the rest. Voice notes play back for managers, and a function can transcribe them (see [Voice notes](#voice-notes)).
+- **Divergent shelf price**: optional, per SKU, with a manual "too high / too low" tag, collected in the *Divergent prices* tab.
+- Before/after photos, and an AI shelf audit as JSON: execution score, defects, opportunities, SWOT, planogram, price visibility, FEFO. A preview of the email to the route manager and the seller. The demo does not send mail.
+- Roles and job titles: access depends only on the role (promoter, manager, seller); the header shows a job title when the profile has one ("Route analyst"). **Forgot my password** and **Set your password** (invite or recovery link) screens, with expired and invalid link handling.
+- Light and dark theme, and the Rota Clara logo.
 - Offline-first installable PWA. The agenda, the counts, and the mock audit live in IndexedDB. After the first load the demo works offline.
-- Manager desk: week coverage, today's visits, stock-outs by reason, store ranking, AI reports.
-- Delivery planner (manager, desktop): open orders grouped by sector, two or more truck routes side by side, load bar per truck, suggested stop order, drag-to-reorder, and a read-only route link or PDF for the driver. See [Delivery planner](#delivery-planner).
+- Manager desk in eight tabs: Summary, Promoters, Stores & frequency, Stock-outs, Divergent prices, Day coverage, Voice notes, Audit reports. Period filter (week, month, custom), team filter, compliance against the previous period, billing by store.
+- Delivery planner (manager, desktop): open orders grouped by sector, two or more truck routes side by side, load bar per truck, suggested stop order, drag-to-reorder, **re-deliveries**, customers without coordinates, and a read-only route link or PDF for the driver. See [Delivery planner](#delivery-planner).
 - Same audit module in the browser and in the server function. The server checks a Supabase JWT and a per-user quota before any model call.
 
 ## Architecture
@@ -118,10 +130,16 @@ Day to day the author also works with FastAPI, SQL Server, Power BI, Qlik, and G
 | `visits`, `stock_counts`, `stockouts`, `visit_photos` | What the promoter did in the store. |
 | `ai_audits` | The JSON audit. Inserts are service-role only. |
 | `ai_usage` | Per-user, per-day call count. |
+| `visits` (times, GPS) | Arrival and departure with accuracy, `checkin_auto`, and a unique index that allows one open visit per promoter. `agenda_stops.adhoc` marks stops a promoter added. |
+| `stockout_notes` | Voice notes on stock-outs: private bucket path, seconds, transcript. |
+| `store_invoiced_skus` (view) | SKUs invoiced to each store in the last 90 days. |
+| `stock_counts` (kg, price), `divergent_prices` (view) | By-weight stock in kg, and the optional shelf price with its manual tag. |
+| `delivery_redeliveries` | Order numbers a manager typed to go out again, with their end rule. |
+| `etl_runs` | One row per nightly run, for the freshness banner. |
 | `delivery_trucks`, `delivery_orders`, `delivery_order_items` | Trucks with capacity and open orders for the delivery planner. Manager read only. |
 | `delivery_shared_routes` | Driver links: token, truck, stops without prices, 7-day expiry. Read by token through `get_shared_route`. |
 
-`supabase/migrations/20261119000000_init.sql` is the full DDL, the helper functions, and the policies. `20261201000000_delivery.sql` adds the delivery planner tables.
+`supabase/migrations/20261119000000_init.sql` is the full DDL, the helper functions, and the policies. The files after it add, in order: the delivery planner, job titles, re-deliveries, visit times and ad-hoc stops, stock-out voice notes, the invoiced-SKU view, kg stock with the shelf price, and the ETL run log.
 
 ## Delivery planner
 
@@ -134,7 +152,25 @@ Day to day the author also works with FastAPI, SQL Server, Power BI, Qlik, and G
 - **Stop order.** "Optimize" runs nearest neighbour from the plant and then 2-opt. The manager can then drag rows or use the arrows; the offline SVG map, arrival times and km follow the manual order. Distance is straight line × 1.3 at 45 km/h with 15 min per stop, starting at 08:00.
 - **Driver link and PDF.** "Share route" builds a read-only page with names, addresses, kg, volumes and estimated arrival — no prices. Google Maps links are split every 10 points. "Download PDF" opens the same page in print mode. In the static demo the payload travels inside the URL (`#/r/<code>`); with Supabase it is stored under an unguessable token and read through the `get_shared_route` security-definer function (`supabase/migrations/20261201000000_delivery.sql`).
 
+- **Re-deliveries.** An order that left, was not delivered, came back and goes out again already has an authorized invoice, so the open-orders rule would not bring it. The manager types the numbers (`PV-48301`, `48302`, …); the job fetches them even with an invoice, never a deleted one. The list keeps an order for 7 days and drops it earlier only when it leaves on a **new** load (different from the one it came back from) that departed on or after the day it was entered and before today. The load it came back from never ends it. A number the ERP does not know is flagged *not found*, not dropped silently (`shared/redelivery.js` and `evaluate_redeliveries` in the Python job, with the same tests on both sides). The demo ERP knows `48301` and `48302`.
+- **Customers without coordinates.** A customer whose address was never geocoded (the demo has one) is still delivered: it stays on the list with a *no location* tag, but it has no ETA, adds no km, and stays off the map and the Google Maps links. The next located stop is measured from the last located one, and the driver link keeps the row.
+
 The routing logic lives in `shared/delivery.js` and is covered by `tests/delivery.test.mjs`.
+
+## Manager desk
+
+`#/dashboard`, manager only. The section tabs are navigation; the period filter (week = 7 days, month = 30 days, or a custom range) and the team filter are separate controls.
+
+- **Compliance** is visits expected by the fixed route against visits completed, with no minimum time. A visit outside the route shows in the numbers but not in the percentage. Everything is compared with the previous period of the same length. Nothing before `dataStart` (22 Oct 2026) counts, which cuts test visits out of the history (`shared/bi.js`).
+- **Stores & frequency** classifies each routed store as on track, late (a planned day passed with no visit after it) or no visit, and draws the weekly route.
+- **Day coverage** lists the planned and unplanned visits of one day per promoter, flags a day done out of the planned order, and opens the check-in map. An arrival or departure far from the registered store raises a red alert on the row and on the map.
+- **Divergent prices** and **Stock-outs** answer "where" and "why", from the same data the promoter typed.
+- **Audit reports** keeps the AI reports and the score ranking of the day.
+- The banner at the top reads the run log: *ERP data refreshed on 19/11 04:42*, or a warning when the last good run is older than 26 hours or the last run failed.
+
+## Voice notes
+
+The promoter can record a short note while registering a stock-out (the demo also has a sample audio, because a headless browser has no microphone). Managers play it from the *Voice notes* tab. `POST /api/ai-transcribe` (`netlify/functions/ai-transcribe.js`) transcribes it: same JWT check as the audit, the speech key stays on the server, and with `AI_PROVIDER=mock` the answer is a clear *not configured* instead of an invented text. Audio travels as a data URL in the JSON body, which is plenty for a few seconds of speech. On a static host the function is absent and the tab says so.
 
 ## How the agenda score works
 
@@ -237,13 +273,13 @@ npm install
 npm run dev
 ```
 
-Open the app and pick Camila Duarte, Henrique Lopes, Beatriz Nunes, or Renata Pacheco (Renata also sees **Delivery**). `npm run build` then `npm run preview` serves the production PWA.
+Open the app and pick Camila Duarte, Henrique Lopes, Beatriz Nunes, Renata Pacheco (the route manager, who also sees **Delivery**) or Lucas Moreira (a manager with the job title "Route analyst"). The demo has no passwords: the sign-in screens for setting and recovering one only validate and explain. `npm run build` then `npm run preview` serves the production PWA.
 
 ```bash
-npm test          # priority score, agenda, audit, JWT, quota, delivery routing
+npm test          # score, agenda, audit, JWT, quota, delivery, re-deliveries, geo, BI, visits, kg/price, transcription
 npm run lint
 pip install -r etl/requirements.txt
-pytest            # score, ERP join, transforms, JS/Python parity, open orders
+pytest            # score, ERP join, transforms, JS/Python parity, open orders, re-deliveries, geo, ad-hoc, run log
 python -m vale_verde_etl --date 2026-11-19 --promoter promo_camila
 ```
 
@@ -254,7 +290,7 @@ docker build -t rota-clara-etl .
 docker run --rm rota-clara-etl
 ```
 
-Netlify: build command `npm run build`, publish `dist`. The function is `netlify/functions/ai-audit.js` at `POST /api/ai-audit`. Add the variables from `.env.example` in the Netlify UI when you leave mock mode.
+Netlify: build command `npm run build`, publish `dist`. The functions are `netlify/functions/ai-audit.js` at `POST /api/ai-audit` and `netlify/functions/ai-transcribe.js` at `POST /api/ai-transcribe`. Add the variables from `.env.example` in the Netlify UI when you leave mock mode.
 
 GitHub Pages (project site): `BASE_PATH=/<repo>/ npm run build` and publish `dist`. The audit then runs on the device, because Pages has no function. That is the same module the function calls.
 
@@ -272,10 +308,10 @@ CI checks that `shared/fixture.json` still matches the generator.
 
 ```
 src/                     PWA
-shared/                  score, agenda, audit, delivery routing, fixture — imported by the PWA and the function
-netlify/functions/       POST /api/ai-audit
+shared/                  score, agenda, audit, delivery and re-deliveries, geo, BI, visits, weight, price, fixture — imported by the PWA and the functions
+netlify/functions/       POST /api/ai-audit, POST /api/ai-transcribe
 supabase/migrations/     schema and RLS
-etl/vale_verde_etl/      extract, transform, load, score, open orders
+etl/vale_verde_etl/      extract, transform, load, score, open orders, re-deliveries, geo, ad-hoc, run log
 scripts/                 fixture generator, icons, screenshots
 docs/screenshots/        frames from a real run of the built app
 ```

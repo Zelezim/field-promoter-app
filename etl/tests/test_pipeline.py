@@ -58,3 +58,19 @@ def test_javascript_parity(tmp_path):
         else:
             assert stop["lot"]["daysLeft"] == other["lot"]["daysLeft"]
             assert stop["lot"]["sku"] == other["lot"]["sku"]
+
+
+def test_pipeline_logs_the_run_flags_far_visits_and_keeps_invoiced_skus(tmp_path):
+    fixture = load_json(ROOT / "shared" / "fixture.json")
+    run_pipeline(fixture, tmp_path / "erp.sqlite", tmp_path / "warehouse.sqlite", "2026-11-19")
+    conn = sqlite3.connect(tmp_path / "warehouse.sqlite")
+    status, lines = conn.execute("select status, shipment_lines from etl_run").fetchone()
+    assert status == "ok" and lines > 0
+    assert conn.execute("select count(*) from fact_visit").fetchone()[0] == len(fixture["visits"])
+    # the seeded demo day has a visit recorded far from the registered store
+    assert conn.execute("select count(*) from fact_visit where far = 1").fetchone()[0] >= 1
+    invoiced = {
+        row[0] for row in conn.execute("select sku from store_invoiced_sku where store_id = 'store_serra_clara'")
+    }
+    assert invoiced and invoiced <= {product["sku"] for product in fixture["products"]}
+    conn.close()
